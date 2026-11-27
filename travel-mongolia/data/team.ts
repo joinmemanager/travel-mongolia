@@ -1,8 +1,9 @@
 // «Бидний тухай» (/about-us) хуудасны хүмүүс: гүйцэтгэх баг (6), уран бүтээлчдийн баг (4).
 // Текстийг эзэмшигчийн өгсөн хувилбараар үг үсгийг өөрчлөхгүй оруулсан (2026-11-25). Утасны дугаар оруулахгүй.
 //
-// Хэл: mn нь сайтад гарна. en-ийг одоогоор хадгалж байгаа (main дээр англи route байхгүй, Google Translate
-// орчуулдаг); Payload-ийн шилжилтэд localized талбарын en утга болно.
+// Хэл: mn үед mn талбарууд гарна. Бусад хэлэнд (googtrans cookie) en талбарууд: нэр латинаар, en үед Google
+// орчуулахгүй, zh/ru/ko/ja үед lang="en"-ээр англиас орчуулна (components/about/teamLang.tsx). Payload-ийн
+// шилжилтэд localized талбарын en утга болно.
 //
 // Зураг: public/images/team/<нэр>.jpg (1:1 тайрсан). Файл байхгүй/ачаалагдахгүй бол нэрийн эхний үсэг гарна
 // (components/about/TeamGrid.tsx).
@@ -29,9 +30,24 @@ export interface TeamMember {
   order: number;
 }
 
-export const TEAM_GROUPS: { group: TeamGroup; title: Localized }[] = [
-  { group: 'executive', title: { mn: 'Гүйцэтгэх баг', en: 'Executive Team' } },
-  { group: 'creative', title: { mn: 'Уран бүтээлчдийн баг', en: 'Creative Team' } },
+// Бүлгийн гарчиг, дэд тайлбар (/about-us). Хэлний дүрэм: components/about/teamLang.tsx
+export const TEAM_GROUPS: { group: TeamGroup; title: Localized; intro: Localized }[] = [
+  {
+    group: 'executive',
+    title: { mn: 'Гүйцэтгэх баг', en: 'Executive Team' },
+    intro: {
+      mn: 'Төслийг санаачилж, удирдаж, өдөр тутмын ажлыг зохион байгуулдаг баг.',
+      en: 'The team that started the project, leads it and organises its day-to-day work.',
+    },
+  },
+  {
+    group: 'creative',
+    title: { mn: 'Уран бүтээлчдийн баг', en: 'Creative Team' },
+    intro: {
+      mn: 'Зураг авалт, найруулга, эвлүүлгээрээ Монголыг харуулдаг уран бүтээлчид.',
+      en: 'Filmmakers who show Mongolia through cinematography, directing and editing.',
+    },
+  },
 ];
 
 const photo = (file: string) => `/images/team/${file}`;
