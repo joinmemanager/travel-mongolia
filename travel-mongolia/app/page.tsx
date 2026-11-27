@@ -72,7 +72,7 @@ export default async function Home() {
       {/* 4. БОГИНО БИЧЛЭГ: сэдвийн табууд + нэг мөр YouTube Shorts (lib/shortsData.ts, components/shorts/) */}
       {shorts.length > 0 && (
         <section aria-labelledby="shorts-heading" className="py-10 px-6 mx-auto max-w-7xl sm:px-10">
-          <div className="flex gap-4 justify-between items-end mb-4">
+          <div lang="mn" className="flex gap-4 justify-between items-end mb-4">
             <h2 id="shorts-heading" className="text-xl font-black tracking-tight text-neutral-900 sm:text-3xl">
               Монголыг богино бичлэгээр
             </h2>

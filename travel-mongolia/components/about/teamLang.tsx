@@ -3,20 +3,16 @@
 import React, { useEffect, useState } from 'react';
 
 import type { Localized } from '@/data/team';
-import { readSiteLang } from '@/components/useSiteLang';
+import { readSiteLang, uiModeOf, type UiMode } from '@/components/useSiteLang';
 
 // /about-us-ийн багийн текстийн хэлний дүрэм (сайтын хэл = googtrans cookie, components/useSiteLang.ts):
 //   'mn'    → mn нэр, role, bio (одоогийнх шиг; Google Translate идэвхгүй)
 //   'en'    → манай англи текст, translate="no" (Google-ийн орчуулга биш)
 //   'other' → (zh-CN, ru, ko, ja) англи текст lang="en"-тэй: Google монголоос биш англиас орчуулна
 // Нэр бүх хэлэнд translate="no": mn үед кирилл, бусад үед латин (data/team.ts-ийн en).
-export type TeamMode = 'mn' | 'en' | 'other';
-
-export function modeOf(lang: string): TeamMode {
-  if (lang === 'mn') return 'mn';
-  if (lang === 'en') return 'en';
-  return 'other';
-}
+// Дүрэм нь сайтын бусад UI-тай нэг (components/useSiteLang.ts-ийн uiModeOf)
+export type TeamMode = UiMode;
+const modeOf = uiModeOf;
 
 // SSR болон hydration-ий эхний render-т 'mn' (hydration алдаагүй). Дараа нь cookie-нээс уншиж солино.
 // Сольсны дараа TEAM_HIDE_ID style-ийг (доорх TeamLangGate) устгаж текстийг харуулна.
