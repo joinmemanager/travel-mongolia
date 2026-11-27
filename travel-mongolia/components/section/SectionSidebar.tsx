@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Ui, useUi } from '@/components/i18n/Ui';
 import { activeRow, type SectionRow } from '@/lib/sections';
 
 import { useSectionFilters, useSelectFilter } from './SectionFilters';
@@ -37,6 +38,7 @@ function findAnchors(root: HTMLElement): Anchor[] {
 // scroll={false}: агуулгын эхэнд гүйлгэхийг SectionPageHeader хийнэ (H1 нь layout-д байдаг).
 export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]; contentId: string }) {
   const pathname = usePathname();
+  const { t } = useUi();
   const chipsRef = useRef<HTMLDivElement>(null);
   const filterChipsRef = useRef<HTMLDivElement>(null);
   const [anchors, setAnchors] = useState<Anchor[]>([]);
@@ -129,7 +131,7 @@ export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]
     <>
       {/* Утас: наалддаг хэвтээ товчнууд */}
       <nav
-        aria-label="Сэдвийн жагсаалт"
+        aria-label={t('section.topics')}
         className="lg:hidden sticky top-(--nav-h) z-30 -mx-6 sm:-mx-10 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-xs"
       >
         <div
@@ -153,7 +155,7 @@ export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]
                   {...gaAttrs(row)}
                   className={chipClass(isActive(row))}
                 >
-                  {row.label}
+                  {row.en ? <Ui v={{ mn: row.label, en: row.en }} /> : row.label}
                 </Link>
               ))}
         </div>
@@ -161,10 +163,10 @@ export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]
           <div
             ref={filterChipsRef}
             role="group"
-            aria-label="Ангилал"
+            aria-label={t('section.categories')}
             className="flex gap-2 px-6 sm:px-10 pb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {[{ id: 'all', label: 'Бүгд' }, ...filters.options].map((o) => (
+            {[{ id: 'all', label: <Ui k="section.all" /> as React.ReactNode }, ...filters.options].map((o) => (
               <button
                 key={o.id}
                 type="button"
@@ -186,10 +188,8 @@ export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]
 
       {/* Компьютер: зүүн талын карт */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-[calc(var(--nav-h)+1.5rem)] max-h-[calc(100vh-var(--nav-h)-3rem)] overflow-y-auto bg-white p-5 rounded-2xl border border-neutral-200/80 shadow-sm">
-        <span className="text-[13px] font-bold tracking-widest text-neutral-400 uppercase block mb-3 px-3">
-          Сэдвийн жагсаалт
-        </span>
-        <nav aria-label="Сэдвийн жагсаалт">
+        <Ui k="section.topics" className="text-[13px] font-bold tracking-widest text-neutral-400 uppercase block mb-3 px-3" />
+        <nav aria-label={t('section.topics')}>
           <ul className="space-y-1">
             {rows.map((row) => (
               <li key={row.href}>
@@ -205,10 +205,10 @@ export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]
                       : 'text-neutral-700 font-medium hover:bg-neutral-50 hover:text-neutral-900'
                   }`}
                 >
-                  {row.label}
+                  {row.en ? <Ui v={{ mn: row.label, en: row.en }} /> : row.label}
                 </Link>
                 {isActive(row) && filters && (
-                  <ul role="group" aria-label="Ангилал" className="mt-1 mb-2 ml-4 pl-3 border-l-2 border-emerald-100 space-y-0.5">
+                  <ul role="group" aria-label={t('section.categories')} className="mt-1 mb-2 ml-4 pl-3 border-l-2 border-emerald-100 space-y-0.5">
                     {filters.options.map((o) => (
                       <li key={o.id}>
                         <button

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import React from 'react';
 
+import { Ui } from '@/components/i18n/Ui';
 import { isPreviewEnv, type NavItem, type NavStatus } from '@/lib/navigation';
 
 // Төлөвийн тэмдгийн өнгө: цэсний цагаан, footer-ийн бараан дэвсгэрт тус тусдаа
@@ -17,12 +18,8 @@ const BADGE_COLORS: Record<'light' | 'dark', Record<Exclude<NavStatus, 'live'>, 
   },
 };
 
-const BADGE_TEXT = {
-  planned: { mn: 'Тун удахгүй', en: 'Coming soon' },
-  draft: { mn: 'Ноорог', en: 'Draft' },
-  // soft: production дээр тэмдэггүй, preview дээр л "Хэсэгчлэн" гэж харагдана
-  soft: { mn: 'Хэсэгчлэн', en: 'Soft' },
-};
+// Тэмдгийн бичвэр: lib/i18n/ui.ts-ийн badge.* (MN-ээс бусад хэлэнд англи эхээс; soft production дээр тэмдэггүй)
+const BADGE_KEY = { planned: 'badge.planned', draft: 'badge.draft', soft: 'badge.soft' } as const;
 
 // Цэс, footer-ийн нэг холбоос. Production дээр зөвхөн live зүйлс ирнэ. Preview дээр:
 //   draft   - дарагддаг холбоос + "Ноорог" тэмдэг
@@ -34,7 +31,6 @@ export default function NavItemLink({
   badgeClassName,
   tone = 'light',
   onClick,
-  english = false,
   children,
 }: {
   item: NavItem;
@@ -43,13 +39,12 @@ export default function NavItemLink({
   badgeClassName: string;
   tone?: 'light' | 'dark';
   onClick?: () => void;
-  english?: boolean;
   children: React.ReactNode;
 }) {
   const badge =
     item.status === 'live' || (item.status === 'soft' && !isPreviewEnv()) ? null : (
       <span className={`${badgeClassName} ${BADGE_COLORS[tone][item.status]}`}>
-        {english ? BADGE_TEXT[item.status].en : BADGE_TEXT[item.status].mn}
+        <Ui k={BADGE_KEY[item.status]} />
       </span>
     );
 

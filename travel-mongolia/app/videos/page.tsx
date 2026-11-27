@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { VideoGrid } from '@/components/videos/Videos';
 import { pageMetadata, SITE_URL } from '@/lib/seo';
+import { Ui } from '@/components/i18n/Ui';
 import { VIDEOS_BASE, VIDEOS_TITLE, videosJsonLd, videoThumb } from '@/lib/videos';
 import { getVideos } from '@/lib/videosData';
 
@@ -44,7 +45,7 @@ export default async function VideosPage() {
         ]}
       />
       <div className="flex flex-wrap gap-x-3 gap-y-1 items-baseline mb-8">
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl text-neutral-900">{VIDEOS_TITLE}</h1>
+        <Ui k="videos.title" as="h1" className="text-3xl font-black tracking-tight sm:text-4xl text-neutral-900" />
         {videos && videos.length > 0 && (
           <p className="text-sm text-neutral-500">
             {videos.length} бичлэг

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { useUi } from '@/components/i18n/Ui';
+
 import { formatDuration, type Video, videoEmbedUrl, videoThumb } from '@/lib/videos';
 
 // «Монголын үзэсгэлэн»-ий 16:9 картууд (нүүр хуудас: эхний 3, /videos: бүгд). Lite embed: эхлээд зөвхөн
@@ -25,6 +27,7 @@ function VideoCard({
   source: 'home' | 'videos_page';
   headingLevel: 'h2' | 'h3';
 }) {
+  const { t } = useUi();
   const Heading = headingLevel;
   const duration = formatDuration(video.duration);
   return (
@@ -42,7 +45,7 @@ function VideoCard({
           <button
             type="button"
             onClick={onPlay}
-            aria-label={`Тоглуулах: ${video.title}`}
+            aria-label={`${t('videos.play')}: ${video.title}`}
             data-ga-event="video_play"
             data-ga-params={JSON.stringify({ video_id: video.id, video_title: video.title, source })}
             className="group block absolute inset-0 w-full h-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d]"

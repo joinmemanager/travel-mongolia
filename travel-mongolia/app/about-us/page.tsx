@@ -4,7 +4,6 @@ import React from 'react';
 
 import AboutHeroSentence from '@/components/about/AboutHeroSentence';
 import TeamGrid from '@/components/about/TeamGrid';
-import { TeamLangGate } from '@/components/about/teamLang';
 import TeamSectionHeading from '@/components/about/TeamSectionHeading';
 import { getTeam, TEAM_GROUPS } from '@/data/team';
 import { IMAGES, type SiteImage } from '@/lib/images';
@@ -67,8 +66,7 @@ export default async function AboutUsPage() {
       </section>
 
       {/* 2–3. Гүйцэтгэх баг, уран бүтээлчдийн баг. Хэл mn биш бол нэр латинаар, текст англиар
-          (components/about/teamLang.tsx); gate нь JS ачаалагдах хүртэл кирилл текстийг зайтай нь нууна */}
-      <TeamLangGate />
+          (components/about/teamLang.tsx); анивчилтгүй солих gate нь Navbar-т (useSiteLang.ts) */}
       {TEAM_GROUPS.map((s, i) => (
         <section
           key={s.group}

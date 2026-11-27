@@ -64,7 +64,7 @@ function Avatar({
         // alt нь нэр: mn үед кирилл, бусад үед латин
         <Image src={member.photo} alt={name} fill sizes={sizes} className="object-cover" onError={() => setFailed(true)} />
       ) : (
-        <span key={mode} aria-hidden="true" data-team-i18n="" className={`font-extrabold text-[#14532d] ${initialsClass}`}>
+        <span key={mode} aria-hidden="true" data-ui-i18n="" className={`font-extrabold text-[#14532d] ${initialsClass}`}>
           {initialsOf(name)}
         </span>
       )}
