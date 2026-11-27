@@ -423,3 +423,37 @@ robots; session 4 цаг; 5 буруу нууц үг → түгжээ. `tsc` —
 
 Зураг: 10 файл `main`-ийн `public/images/team/`-д орсон (11/25, `90392c5`; 1:1, 400–800px) — main-ийг merge хийсний
 дараа seed эндээс уншина.
+
+## 16. 11/27: `main`-ийн UI хэлний засвар (Google Translate) — 12/1-ний merge-д тусгах
+
+`main` дээр (`feat/i18n-site-wide`, merge `c2163c8`, аудит: `docs/plan/i18n-audit.md`) сайтын тогтмол UI бичвэрийг нэг толинд
+цуглуулж, Google Translate горимд MN-ээс бусад хэлэнд **англи эхээс** (`lang="en"`) орчуулагддаг болгосон. Payload-ын
+`[lang]` route-ууд нь Google Translate-гүй, хэл нь URL-аас тул merge хийхдээ дараах байдлаар нийцүүлнэ.
+
+**Main-д нэмэгдсэн/өөрчлөгдсөн файлууд**
+
+| Файл | Юу | Merge-д |
+|---|---|---|
+| `lib/i18n/ui.ts` | Толь. `feat/payload`-ийн одоогийн `lib/i18n/ui.ts`-ийн 10 түлхүүр (`home` … `notFound`) **үг үсгээр нь**, API нь ижил (`ui(locale)(key, vars)`); дээр нь `nav.*`, `footer.*`, `search.*`, `badge.*`, `section.*`, `home.*`, `videos.*` (mn/en) | add/add conflict гарна → **main-ийн хувилбарыг бүтнээр авна** (`git checkout --theirs travel-mongolia/lib/i18n/ui.ts` — `feat/payload` дээр `main`-ийг merge хийхэд «theirs» = main). 11/27-ноос хойш `feat/payload`-д шинэ түлхүүр нэмсэн бол түүнийгээ доор нь нэмнэ. `app/(site)/province/[id]/[soum]/page.tsx` өөрчлөлтгүй ажиллана |
+| `components/i18n/Ui.tsx` | `<Ui k="…" />`, `<Ui v={{mn, en}} />`, `useUi()` | шинэ файл, conflict-гүй |
+| `components/useSiteLang.ts` | `useSyncExternalStore`, `uiModeOf`, `useUiMode`, visibility gate (`UI_GATE_HTML`), **`UiLangProvider`** | доорх 1-р алхам |
+| `lib/navStrings.ts` | толь руу шилжсэн (`navText` хэвээр) | `feat/payload` өөрчлөөгүй бол автоматаар |
+| `components/Navbar.tsx`, `Footer.tsx`, `NavItemLink.tsx` (`english` prop хасагдсан), `section/SectionSidebar.tsx`, `RegionMap.tsx`, `shorts/*`, `videos/Videos.tsx`, `app/page.tsx`, `app/videos/page.tsx`, `lib/sections.ts` (`SectionRow.en`, `overviewLabelEn`) | UI бичвэр толиор | `app/page.tsx` → `app/(site)/page.tsx`, `app/videos/page.tsx` → `app/(site)/videos/page.tsx` руу зөөгдсөн тул тэнд гараар тусгана |
+| `scripts/i18n-audit.js` | Google Translate-ийн аудит | conflict-гүй |
+
+**`[lang]` route-уудад ажиллуулах (merge-ийн дараа, `feat/payload` дээр)**
+
+1. `app/(i18n)/[lang]/layout.tsx`: `<LanguageProvider>`-ийн дотор `<UiLangProvider lang={l.code}>`-оор ороох
+   (`import { UiLangProvider } from '@/components/useSiteLang'`). Ингэвэл `useSiteLang()` cookie-г биш URL-ын хэлийг
+   буцаана (SSR-ээс зөв — hydration mismatch, gate хэрэггүй), `<Ui>` нь `lib/i18n/ui.ts`-ийн тухайн хэлний мөрийг
+   `translate="no"`-той (мөр байхгүй бол англи, `lang="en"`) гаргана.
+2. Gate script (`UI_GATE_HTML`, Navbar render хийдэг) `<body data-site-lang>` байвал ажиллахгүй — `[lang]` layout аль
+   хэдийн `data-site-lang={l.code}` тавьдаг тул нэмэлт зүйлгүй. (Хуучин googtrans cookie-тэй хэрэглэгч `/ru/...`-д
+   орсон ч текст нуугдахгүй.)
+3. Navbar/Footer-ийн цэсний нэр (`label()`): `[lang]` дээр `useUiMode()` нь `ru` → `'other'` буцаана, нэр англиар
+   `lang="en"` гарна (Google байхгүй тул англиар үлдэнэ). 6 хэлний цэс хэрэгтэй бол `lib/navigation.ts`-д
+   `zh/ru/ko/ja` талбар нэмж `label()`-ийг `useNativeLang()`-аар салгана (тусдаа ажил).
+4. Шинэ `[lang]` хуудасны товч/гарчиг: `ui(locale)(key)` (сервер) эсвэл `<Ui k>` (client). 6 хэлний орчуулга
+   хэрэгтэй мөрөнд `'zh-CN'`, `ru`, `ko`, `ja` талбарыг нэмнэ — Google Translate горимд зөвхөн mn/en ашиглагдана.
+5. Шалгалт: `next build`, `/ru/province/arkhangai` дээр цэс/footer гарч, gate-ийн `<style id="ui-lang-gate">`
+   үүсээгүй, console-д hydration алдаагүй; googtrans cookie-той үед ч мөн адил.
