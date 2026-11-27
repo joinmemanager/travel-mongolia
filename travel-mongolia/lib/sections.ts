@@ -21,6 +21,8 @@ export interface SectionConfig {
   hero: SectionHeroConfig;
   // Жагсаалтын эхний мөрийн нэр (үндсэн хаяг). Байхгүй бол «Тойм»
   overviewLabel?: string;
+  // overviewLabel-ийн англи (MN-ээс бусад хэлэнд, lib/i18n/ui.ts-ийн дүрэм). Байхгүй бол «Overview»
+  overviewLabelEn?: string;
   // Hero-гийн гарчиг цэсний нэрээс өөр бол (breadcrumb-д цэсний нэр хэвээр)
   heroTitle?: string;
   // Замчлалд «Нүүр»-ийн дараа, хэсгийн өмнө орох эцэг хуудас
@@ -32,6 +34,8 @@ export interface SectionConfig {
 
 export interface SectionRow {
   label: string;
+  // Англи нэр (lib/navigation.ts-ийн en): MN-ээс бусад хэлэнд sidebar-т lang="en"-тэй гарна
+  en?: string;
   href: string;
   status: NavItem['status'];
   // rowEvent-ээс: data-ga-event, data-ga-params
@@ -74,6 +78,7 @@ export const SECTIONS: SectionConfig[] = [
     baseHref: '/things-to-do/events',
     // Эзэмшигчийн шийдвэр (2026-10-12): цэс, жагсаалт, хуудасны гарчигт «Уламжлалт баяр наадам»
     overviewLabel: 'Уламжлалт баяр наадам',
+    overviewLabelEn: 'Traditional Festivals',
     hero: {
       image: IMAGES.eagleHunter,
       kicker: 'Монгол орноор',
@@ -130,6 +135,7 @@ export const SECTIONS: SectionConfig[] = [
     id: 'photo-video',
     baseHref: '/stories/photo-video',
     overviewLabel: 'Бүгд',
+    overviewLabelEn: 'All',
     heroTitle: 'Монгол орныг богино бичлэгээр',
     // ia-plan.md C10: /stories нь «Түүх & өв» hub
     parentCrumb: { label: 'Архив, түүхүүд', href: '/stories' },
@@ -182,12 +188,14 @@ export function sectionRows(section: SectionConfig): SectionRow[] {
   return [
     {
       label: section.overviewLabel || 'Тойм',
+      en: section.overviewLabelEn || 'Overview',
       href: section.baseHref,
       status: item?.status || 'live',
       ga: ga('all'),
     },
     ...children.map((c) => ({
       label: c.sectionLabel || c.mn,
+      en: c.en,
       href: c.href,
       status: c.status,
       ga: ga(pathOf(c.href).split('/').pop() || ''),

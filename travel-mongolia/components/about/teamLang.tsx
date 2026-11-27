@@ -1,44 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import type { Localized } from '@/data/team';
-import { readSiteLang, uiModeOf, type UiMode } from '@/components/useSiteLang';
+import { useUiMode, type UiMode } from '@/components/useSiteLang';
 
-// /about-us-ийн багийн текстийн хэлний дүрэм (сайтын хэл = googtrans cookie, components/useSiteLang.ts):
-//   'mn'    → mn нэр, role, bio (одоогийнх шиг; Google Translate идэвхгүй)
+// /about-us-ийн багийн текстийн хэлний дүрэм — сайтын бусад UI-тай нэг (components/useSiteLang.ts):
+//   'mn'    → mn нэр, role, bio (Google Translate идэвхгүй)
 //   'en'    → манай англи текст, translate="no" (Google-ийн орчуулга биш)
 //   'other' → (zh-CN, ru, ko, ja) англи текст lang="en"-тэй: Google монголоос биш англиас орчуулна
 // Нэр бүх хэлэнд translate="no": mn үед кирилл, бусад үед латин (data/team.ts-ийн en).
-// Дүрэм нь сайтын бусад UI-тай нэг (components/useSiteLang.ts-ийн uiModeOf)
+// Анивчилтгүй солих gate (data-ui-i18n): useSiteLang.ts-ийн UiLangGate (Navbar render хийдэг).
 export type TeamMode = UiMode;
-const modeOf = uiModeOf;
-
-// SSR болон hydration-ий эхний render-т 'mn' (hydration алдаагүй). Дараа нь cookie-нээс уншиж солино.
-// Сольсны дараа TEAM_HIDE_ID style-ийг (доорх TeamLangGate) устгаж текстийг харуулна.
-export function useTeamMode(): TeamMode {
-  // null = cookie хараахан уншаагүй (SSR, hydration): mn-ээр render хийнэ
-  const [mode, setMode] = useState<TeamMode | null>(null);
-  useEffect(() => {
-    setMode(modeOf(readSiteLang()));
-  }, []);
-  useEffect(() => {
-    // Шинэ mode-оор commit хийгдсэний дараа л: текст аль хэдийн солигдсон тул нуухаа болино
-    if (mode) document.getElementById(TEAM_HIDE_ID)?.remove();
-  }, [mode]);
-  return mode ?? 'mn';
-}
-
-export const TEAM_HIDE_ID = 'team-lang-hide';
-// Анивчилтгүй: хуудас parse хийгдэх үед (JS bundle ачаалагдахаас өмнө) cookie mn биш бол [data-team-i18n]
-// текстийг visibility:hidden болгоно — зай нь хадгалагдана тул layout үсрэхгүй, кирилл нэр харагдахгүй.
-// React hydrate хийж хэлээ солиход style-ийг устгана. JS ажиллахгүй бол 2.5 секундын дараа өөрөө арилна.
-const GATE_SCRIPT = `(function(){try{var m=document.cookie.match(/googtrans=\\/mn\\/([a-zA-Z-]+)/);if(!m||m[1]==='mn'||document.getElementById('${TEAM_HIDE_ID}'))return;var s=document.createElement('style');s.id='${TEAM_HIDE_ID}';s.textContent='[data-team-i18n]{visibility:hidden}';document.head.appendChild(s);setTimeout(function(){s.remove()},2500)}catch(e){}})();`;
-
-export function TeamLangGate() {
-  return <script dangerouslySetInnerHTML={{ __html: GATE_SCRIPT }} />;
-}
-
+export const useTeamMode = useUiMode;
 // Хэлнээс хамаарах текстийн атрибутууд. key={mode}: хэл солигдоход элементийг бүтнээр нь шинээр үүсгэнэ —
 // Google Translate текст node-уудыг <font>-оор сольсон байсан ч React-ийн patch эвдрэхгүй.
 export function textProps(mode: TeamMode, kind: 'name' | 'text') {
@@ -72,7 +46,7 @@ export function TeamText({
   const { className: extra, ...attrs } = textProps(mode, kind);
   const Component = as;
   return (
-    <Component key={mode} id={id} data-team-i18n="" {...attrs} className={`${extra} ${className}`.trim()}>
+    <Component key={mode} id={id} data-ui-i18n="" {...attrs} className={`${extra} ${className}`.trim()}>
       {pick(value, mode)}
     </Component>
   );
