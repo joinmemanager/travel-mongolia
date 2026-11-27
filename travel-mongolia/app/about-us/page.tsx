@@ -4,7 +4,9 @@ import React from 'react';
 
 import AboutHeroSentence from '@/components/about/AboutHeroSentence';
 import TeamGrid from '@/components/about/TeamGrid';
-import { getTeam, TEAM_GROUPS, type TeamGroup } from '@/data/team';
+import { TeamLangGate } from '@/components/about/teamLang';
+import TeamSectionHeading from '@/components/about/TeamSectionHeading';
+import { getTeam, TEAM_GROUPS } from '@/data/team';
 import { IMAGES, type SiteImage } from '@/lib/images';
 import { SITE_LANGUAGES } from '@/lib/languages';
 import { metaFor } from '@/lib/pageMeta';
@@ -21,13 +23,6 @@ const COLLAGE: SiteImage[] = [IMAGES.whiteHorse, IMAGES.herderBoy, IMAGES.eagleH
 
 // Tooltip-ийн хэлний жагсаалт (lib/languages.ts-ийн дарааллаар)
 const LANGUAGE_LIST = 'MN · EN · 中文 · РУ · 한국어 · 日本語';
-
-// Бүлгийн гарчиг data/team.ts-ийн TEAM_GROUPS-оос (mn/en), дэд тайлбар энд
-const INTROS: Record<TeamGroup, string> = {
-  executive: 'Төслийг санаачилж, удирдаж, өдөр тутмын ажлыг зохион байгуулдаг баг.',
-  creative: 'Зураг авалт, найруулга, эвлүүлгээрээ Монголыг харуулдаг уран бүтээлчид.',
-};
-const SECTIONS = TEAM_GROUPS.map((g) => ({ group: g.group, title: g.title.mn, intro: INTROS[g.group] }));
 
 export default async function AboutUsPage() {
   // Тоонууд footer-ийн статистиктай нэг эх сурвалжаас (өдөрт 1 кэш). Олдохгүй бол аймаг: lib/provinceNames.ts
@@ -71,20 +66,17 @@ export default async function AboutUsPage() {
         <p className="absolute right-3 bottom-2 text-[10px] text-white/70">Зураг: Unsplash, Travel Hub Mongolia</p>
       </section>
 
-      {/* 2–3. Гүйцэтгэх баг, уран бүтээлчдийн баг */}
-      {SECTIONS.map((s, i) => (
+      {/* 2–3. Гүйцэтгэх баг, уран бүтээлчдийн баг. Хэл mn биш бол нэр латинаар, текст англиар
+          (components/about/teamLang.tsx); gate нь JS ачаалагдах хүртэл кирилл текстийг зайтай нь нууна */}
+      <TeamLangGate />
+      {TEAM_GROUPS.map((s, i) => (
         <section
           key={s.group}
           aria-labelledby={`about-${s.group}`}
           className={`py-14 md:py-20 ${i % 2 ? 'bg-[#f6f7f4]' : 'bg-white'}`}
         >
           <div className="px-6 mx-auto max-w-7xl sm:px-10 lg:px-16">
-            <div className="mb-10 text-center md:mb-12">
-              <h2 id={`about-${s.group}`} className="text-2xl font-extrabold tracking-tight text-neutral-900 md:text-3xl">
-                {s.title}
-              </h2>
-              <p className="mx-auto mt-2 max-w-2xl text-neutral-600">{s.intro}</p>
-            </div>
+            <TeamSectionHeading id={`about-${s.group}`} title={s.title} intro={s.intro} />
             <TeamGrid members={getTeam(s.group)} group={s.group} />
           </div>
         </section>

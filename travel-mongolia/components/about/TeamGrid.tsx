@@ -5,10 +5,13 @@ import React, { useRef, useState } from 'react';
 
 import type { TeamGroup, TeamMember } from '@/data/team';
 
+import { pick, TeamText, useTeamMode, type TeamMode } from './teamLang';
+
 // /about-us-ийн хүмүүсийн сүлжээ: дугуй зураг (байхгүй/ачаалагдахгүй бол нэрийн эхний үсэг), нэр, албан тушаал,
 // имэйл (mailto). Карт дээр дарахад танилцуулгатай жижиг цонх (<dialog>: Esc, гадна дарахад хаагдана). Зургийн
-// хэмжээ тогтмол (next/image fill + тогтмол хайрцаг) тул CLS 0. Нэрийг Google Translate орчуулахгүй.
-// Одоогоор зөвхөн mn талбарууд гарна (main дээр англи route байхгүй, data/team.ts).
+// хэмжээ тогтмол (next/image fill + тогтмол хайрцаг) тул CLS 0. Нэрийг Google Translate хэзээ ч орчуулахгүй.
+// Хэл (teamLang.tsx): mn үед mn талбарууд; бусад хэлэнд нэр латинаар, role/bio англиар (en үед translate="no",
+// zh/ru/ko/ja үед lang="en" — Google англиас орчуулна). Карт, цонх, зургийн alt бүгд ижил дүрэмтэй.
 
 // Аватар ≤112px: хамгийн жижиг эх зураг 400px тул 2x дэлгэцэнд ч сунгагдахгүй
 const LAYOUT: Record<TeamGroup, { grid: string; avatar: string; initials: string; sizes: string }> = {
@@ -26,7 +29,7 @@ const LAYOUT: Record<TeamGroup, { grid: string; avatar: string; initials: string
   },
 };
 
-// «Э. Цоморлиг» → «ЭЦ»
+// «Э. Цоморлиг» → «ЭЦ», «E. Tsomorlig» → «ET»
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
@@ -36,15 +39,32 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase();
 
-function Avatar({ member, className, initialsClass, sizes }: { member: TeamMember; className: string; initialsClass: string; sizes: string }) {
+function Avatar({
+  member,
+  mode,
+  className,
+  initialsClass,
+  sizes,
+}: {
+  member: TeamMember;
+  mode: TeamMode;
+  className: string;
+  initialsClass: string;
+  sizes: string;
+}) {
   const [failed, setFailed] = useState(false);
-  const name = member.name.mn;
+  const name = pick(member.name, mode);
   return (
-    <span className={`relative flex shrink-0 justify-center items-center overflow-hidden rounded-full bg-[#14532d]/10 ${className}`}>
+    // translate="no": Google Translate img alt-ийг ч орчуулдаг тул (zh дээр «D. 图门贾尔加尔» болсон) wrapper-ийг хамгаална
+    <span
+      translate="no"
+      className={`notranslate relative flex shrink-0 justify-center items-center overflow-hidden rounded-full bg-[#14532d]/10 ${className}`}
+    >
       {member.photo && !failed ? (
+        // alt нь нэр: mn үед кирилл, бусад үед латин
         <Image src={member.photo} alt={name} fill sizes={sizes} className="object-cover" onError={() => setFailed(true)} />
       ) : (
-        <span aria-hidden="true" translate="no" className={`notranslate font-extrabold text-[#14532d] ${initialsClass}`}>
+        <span key={mode} aria-hidden="true" data-team-i18n="" className={`font-extrabold text-[#14532d] ${initialsClass}`}>
           {initialsOf(name)}
         </span>
       )}
@@ -66,6 +86,7 @@ function EmailLink({ email, className = '' }: { email: string; className?: strin
 
 export default function TeamGrid({ members, group }: { members: TeamMember[]; group: TeamGroup }) {
   const layout = LAYOUT[group];
+  const mode = useTeamMode();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<TeamMember | null>(null);
 
@@ -87,14 +108,18 @@ export default function TeamGrid({ members, group }: { members: TeamMember[]; gr
             >
               <Avatar
                 member={m}
+                mode={mode}
                 className={`${layout.avatar} ring-4 ring-white shadow-sm transition-transform group-hover:scale-105`}
                 initialsClass={layout.initials}
                 sizes={layout.sizes}
               />
-              <span translate="no" className="notranslate mt-3 font-bold leading-tight text-neutral-900 group-hover:text-[#15803d]">
-                {m.name.mn}
-              </span>
-              <span className="mt-1 text-sm font-semibold text-[#15803d]">{m.role.mn}</span>
+              <TeamText
+                mode={mode}
+                kind="name"
+                value={m.name}
+                className="mt-3 font-bold leading-tight text-neutral-900 group-hover:text-[#15803d]"
+              />
+              <TeamText mode={mode} kind="text" value={m.role} className="mt-1 text-sm font-semibold text-[#15803d]" />
             </button>
             {m.email && <EmailLink email={m.email} className="mt-1" />}
           </li>
@@ -116,19 +141,30 @@ export default function TeamGrid({ members, group }: { members: TeamMember[]; gr
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              aria-label="Хаах"
+              aria-label={mode === 'mn' ? 'Хаах' : 'Close'}
               className="flex absolute top-3 right-3 justify-center items-center w-9 h-9 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-full cursor-pointer"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
-            <Avatar key={active.id} member={active} className="mx-auto w-24 h-24" initialsClass="text-2xl" sizes="96px" />
-            <h3 id={`team-dialog-${group}`} translate="no" className="notranslate mt-4 text-xl font-extrabold text-neutral-900">
-              {active.name.mn}
-            </h3>
-            <p className="mt-1 text-sm font-semibold text-[#15803d]">{active.role.mn}</p>
-            <p className="mt-4 text-[15px] leading-relaxed text-left text-neutral-700">{active.bio.mn}</p>
+            <Avatar key={active.id} member={active} mode={mode} className="mx-auto w-24 h-24" initialsClass="text-2xl" sizes="96px" />
+            <TeamText
+              as="h3"
+              id={`team-dialog-${group}`}
+              mode={mode}
+              kind="name"
+              value={active.name}
+              className="mt-4 text-xl font-extrabold text-neutral-900"
+            />
+            <TeamText as="p" mode={mode} kind="text" value={active.role} className="mt-1 text-sm font-semibold text-[#15803d]" />
+            <TeamText
+              as="p"
+              mode={mode}
+              kind="text"
+              value={active.bio}
+              className="mt-4 text-[15px] leading-relaxed text-left text-neutral-700"
+            />
             {active.email && <EmailLink email={active.email} className="mt-4" />}
           </div>
         )}
