@@ -18,7 +18,7 @@ import { SITE_LANGUAGES } from '@/lib/languages';
 import { navText, type NavStringKey } from '@/lib/navStrings';
 
 import NavItemLink from './NavItemLink';
-import { readSiteLang } from './useSiteLang';
+import { readSiteLang, uiModeOf, uiTextAttrs } from './useSiteLang';
 
 // 6 хэлний тохиргоо: lib/languages.ts
 const LANGUAGES = SITE_LANGUAGES;
@@ -242,22 +242,29 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
   const currentLang =
     LANGUAGES.find((l) => l.code === selectedLang) || LANGUAGES[0];
 
-  // Англи хэл сонгосон үед цэсний англи нэрийг харуулж, Google Translate-ийг түүнд хүргэхгүй
-  const isEnglish = selectedLang === 'en';
-  const labelOf = (x: { mn: string; en: string }) => (isEnglish ? x.en : x.mn);
-  const text = (key: NavStringKey) => navText(selectedLang, key);
-  const labelProps: { translate?: 'no'; className?: string } = isEnglish
-    ? { translate: 'no', className: 'notranslate' }
-    : {};
+  // Цэсний бичвэр (useSiteLang.ts-ийн uiTextAttrs): MN → монгол; EN → манай англи нэр translate="no";
+  // бусад хэл → англи нэр lang="en" (Google англиас орчуулна). key={uiMode}: хэл тодорхой болоход span-ийг
+  // шинээр үүсгэнэ — Google Translate текст node-ийг <font>-оор сольсон байсан ч React-ийн patch эвдрэхгүй.
+  const uiMode = uiModeOf(selectedLang);
+  const isEnglish = uiMode === 'en';
+  const useEn = uiMode !== 'mn';
+  const labelOf = (x: { mn: string; en: string }) => (useEn ? x.en : x.mn);
+  const text = (key: NavStringKey) => navText(useEn ? 'en' : 'mn', key);
+  const labelProps = uiTextAttrs(uiMode);
   const label = (x: { mn: string; en: string }, className = '') => (
     <span
+      key={uiMode}
       {...labelProps}
       className={`${className} ${labelProps.className || ''}`.trim() || undefined}
     >
       {labelOf(x)}
     </span>
   );
-  const textLabel = (key: NavStringKey) => <span {...labelProps}>{text(key)}</span>;
+  const textLabel = (key: NavStringKey) => (
+    <span key={uiMode} {...labelProps}>
+      {text(key)}
+    </span>
+  );
 
   // Hero дээр (самбар, утасны цэс хаалттай үед) тунгалаг дэвсгэр, цагаан бичиг
   const onHero = overlayPage && !pastHero && !activeMenu && !isMobileOpen;
@@ -323,7 +330,12 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                   aria-expanded={isActive}
                   aria-controls={`nav-panel-${section.id}`}
                   onClick={(e) => toggleSection(section.id, e)}
-                  className={`relative flex gap-1.5 items-center h-full whitespace-nowrap text-[15px] min-[1536px]:text-[16px] font-semibold rounded-md outline-none transition-colors duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[#15803d] after:transition-opacity ${
+                  className={`relative flex gap-1.5 items-center h-full ${
+                    // Google орчуулсан хэлүүд (RU г.м.) англиас урт болдог: 2 мөрт багтааж хэл сонгогчийг түлхэхгүй
+                    uiMode === 'other'
+                      ? 'max-w-[11rem] text-left text-[14px] leading-tight'
+                      : 'whitespace-nowrap text-[15px] min-[1536px]:text-[16px]'
+                  } font-semibold rounded-md outline-none transition-colors duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[#15803d] after:transition-opacity ${
                     isActive ? 'after:opacity-100' : 'after:opacity-0'
                   } ${
                     onHero
@@ -524,7 +536,7 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                       <ViewAllLink
                         item={item}
                         label={
-                          <span {...labelProps}>
+                          <span key={uiMode} {...labelProps}>
                             {text('viewAll')}
                             {more ? ` (${allChildren.length})` : ''}
                           </span>

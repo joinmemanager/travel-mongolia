@@ -7,7 +7,7 @@ import type { NavItem, NavSection } from '@/lib/navigation';
 
 import Analytics from './Analytics';
 import NavItemLink from './NavItemLink';
-import { useSiteLang } from './useSiteLang';
+import { uiModeOf, uiTextAttrs, useSiteLang } from './useSiteLang';
 
 // Баганын холбоосууд lib/navigation.ts-ийн FOOTER_NAVIGATION, FOOTER_LEGAL-аас ирнэ
 export default function Footer({
@@ -19,8 +19,16 @@ export default function Footer({
   legal: NavItem[];
   aboutHref?: string;
 }) {
-  const isEnglish = useSiteLang() === 'en';
-  const labelOf = (x: { mn: string; en: string }) => (isEnglish ? x.en : x.mn);
+  // UI бичвэрийн дүрэм: useSiteLang.ts-ийн uiTextAttrs (MN → монгол, EN → англи translate=no, бусад → англи lang=en)
+  const uiMode = uiModeOf(useSiteLang());
+  const isEnglish = uiMode === 'en';
+  const useEn = uiMode !== 'mn';
+  const attrs = uiTextAttrs(uiMode);
+  const L = (x: { mn: string; en: string }) => (
+    <span key={uiMode} {...attrs}>
+      {useEn ? x.en : x.mn}
+    </span>
+  );
   const badgeClass =
     'ml-2 py-0.5 px-1.5 text-[10px] font-bold rounded-full';
 
@@ -54,9 +62,7 @@ export default function Footer({
                 href={aboutHref}
                 className="inline-block text-xs font-semibold tracking-wider text-neutral-400 uppercase hover:text-white transition-colors"
               >
-                <span {...(isEnglish ? { translate: 'no' as const, className: 'notranslate' } : {})}>
-                  {isEnglish ? 'About us' : 'Бидний тухай'}
-                </span>
+                {L({ mn: 'Бидний тухай', en: 'About us' })}
                 <span aria-hidden="true"> →</span>
               </Link>
             )}
@@ -113,7 +119,7 @@ export default function Footer({
           {groups.map((group) => (
             <div key={group.id} className="space-y-4">
               <h4 className="text-sm font-bold tracking-wider text-neutral-200 uppercase">
-                {labelOf(group)}
+                {L(group)}
               </h4>
               <ul className="space-y-2.5 text-sm text-neutral-400">
                 {group.items.map((item) => (
@@ -125,7 +131,7 @@ export default function Footer({
                       badgeClassName={badgeClass}
                       tone="dark"
                     >
-                      {labelOf(item)}
+                      {L(item)}
                     </NavItemLink>
                   </li>
                 ))}
@@ -186,7 +192,7 @@ export default function Footer({
                 badgeClassName={badgeClass}
                 tone="dark"
               >
-                {labelOf(item)}
+                {L(item)}
               </NavItemLink>
             ))}
           </div>
