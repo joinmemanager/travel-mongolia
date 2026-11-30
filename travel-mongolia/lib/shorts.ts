@@ -140,8 +140,14 @@ export const shortsHref = (slug: string) => `${SHORTS_BASE}/${slug}`;
 export const youtubeShortUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
 export const youtubeEmbedUrl = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
-// oardefault: босоо (Shorts) нүүр зураг. Зарим бичлэгт байхгүй тул onError дээр hqdefault руу шилжинэ.
-export const shortThumb = (id: string) => `https://i.ytimg.com/vi/${id}/oardefault.jpg`;
+// Картын нүүр зураг (components/shorts/Shorts.tsx-ийн next/image loader): YouTube-ийн өөрийн CDN-ээс
+// WebP, Vercel-ийн зургийн оновчлолын квот зарцуулахгүй. Shorts-ийн sddefault (640×480), hq720 (1280×720)
+// нь 9:16 бичлэгийг голдоо (270×480, 405×720) бүдэг хүрээтэй агуулдаг тул object-cover-оор яг тэр хэсэг
+// харагдана. Өмнөх oardefault.jpg (720×1280, заримд 1080×1920) нэг бүр 110–210 KB байсан бол sddefault.webp
+// 30–65 KB. width = next/image-ийн srcset-ийн өргөн (төхөөрөмжийн px): 640 хүртэл (гар утас 2.6x DPR-д
+// ~430 px, desktop 168 px карт) sddefault, түүнээс том бол hq720. Байхгүй бол hqdefault.jpg (үргэлж бий).
+export const shortThumbAt = (id: string, width: number) =>
+  `https://i.ytimg.com/vi_webp/${id}/${width <= 640 ? 'sddefault' : 'hq720'}.webp`;
 export const shortThumbFallback = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 // Index хийгдэх хуудасны VideoObject JSON-LD: зөвхөн хуудасны хэлний бичлэг, uploadDate-тэй (статик
