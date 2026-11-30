@@ -58,13 +58,13 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     monasteries: 'https://www.youtube.com/playlist?list=PLO3ku4xUYrwk',
   },
   ru: {
-    traditions: '',
-    'historical-figures': '',
+    traditions: 'https://www.youtube.com/playlist?list=PLIwSHh5gFriM',
+    'historical-figures': 'https://www.youtube.com/playlist?list=PLJ5aWAQck1ts',
     buddhism: 'https://www.youtube.com/playlist?list=PLHUAZ1wvQVZw',
     heritage: 'https://www.youtube.com/playlist?list=PLOv5Wnaus2Tc',
     nature: 'https://www.youtube.com/playlist?list=PLcX2kOWnYCdM',
-    legends: '',
-    monasteries: '',
+    legends: 'https://www.youtube.com/playlist?list=PLAOXIwFJTtms',
+    monasteries: 'https://www.youtube.com/playlist?list=PLOMZhW2blEG4',
   },
   ko: {
     traditions: 'https://www.youtube.com/playlist?list=PLD94bZ_hx1M4',
