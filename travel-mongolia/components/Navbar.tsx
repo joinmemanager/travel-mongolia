@@ -15,10 +15,15 @@ import {
   type NavSection,
 } from '@/lib/navigation';
 import { SITE_LANGUAGES } from '@/lib/languages';
+import { Ui } from '@/components/i18n/Ui';
+import { UI, ui, type UiKey } from '@/lib/i18n/ui';
 import { navText, type NavStringKey } from '@/lib/navStrings';
 
+// Хайлтын цонхны «Түгээмэл хайлтууд» (lib/i18n/ui.ts)
+const POPULAR_SEARCHES = ['search.q.khuvsgul', 'search.q.visa', 'search.q.gobi', 'search.q.car', 'search.q.planner', 'search.q.camps', 'search.q.terelj'] as const;
+
 import NavItemLink from './NavItemLink';
-import { readSiteLang } from './useSiteLang';
+import { UI_GATE_HTML, uiTextAttrs, useSiteLang, useUiMode } from './useSiteLang';
 
 // 6 хэлний тохиргоо: lib/languages.ts
 const LANGUAGES = SITE_LANGUAGES;
@@ -94,7 +99,10 @@ function Chevron({ open, className = '' }: { open: boolean; className?: string }
 // хэлбэрээр гарна, хаалттай үед зөвхөн CSS-ээр нуугдана, ингэснээр Google цэсийг уншина.
 export default function Navbar({ sections }: { sections: NavSection[] }) {
   const pathname = usePathname();
-  const [selectedLang, setSelectedLang] = useState('mn');
+  // Сайтын хэл (googtrans cookie, useSiteLang.ts). Сонгоход хуудас дахин ачаалагдана; хооронд нь сонголтыг харуулна.
+  const siteLang = useSiteLang();
+  const [pickedLang, setSelectedLang] = useState<string | null>(null);
+  const selectedLang = pickedLang ?? siteLang;
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [pastHero, setPastHero] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -114,11 +122,6 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
   // Цэс v2: 5 хэсэг бүгд дээд цэсэнд (≥1280px). Цэсний бичиг 15px, ≥1536px-д 16px (header 1440px болж өргөснө)
   const desktopSections = sections;
   const mapHref = liveHref(MAP_HREF);
-
-  // Хөтөч ачааллахад өмнө нь сонгогдсон хэлийг cookie-нээс унших
-  useEffect(() => {
-    setSelectedLang(readSiteLang());
-  }, []);
 
   // Хэл солих үед сайтын бүх текстийг нэгэн зэрэг орчуулах
   const clearGoogTransCookie = () => {
@@ -242,22 +245,30 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
   const currentLang =
     LANGUAGES.find((l) => l.code === selectedLang) || LANGUAGES[0];
 
-  // Англи хэл сонгосон үед цэсний англи нэрийг харуулж, Google Translate-ийг түүнд хүргэхгүй
-  const isEnglish = selectedLang === 'en';
-  const labelOf = (x: { mn: string; en: string }) => (isEnglish ? x.en : x.mn);
-  const text = (key: NavStringKey) => navText(selectedLang, key);
-  const labelProps: { translate?: 'no'; className?: string } = isEnglish
-    ? { translate: 'no', className: 'notranslate' }
-    : {};
+  // Цэсний бичвэр (useSiteLang.ts-ийн uiTextAttrs): MN → монгол; EN → манай англи нэр translate="no";
+  // бусад хэл → англи нэр lang="en" (Google англиас орчуулна). key={uiMode}: хэл тодорхой болоход span-ийг
+  // шинээр үүсгэнэ — Google Translate текст node-ийг <font>-оор сольсон байсан ч React-ийн patch эвдрэхгүй.
+  const uiMode = useUiMode();
+  const useEn = uiMode !== 'mn';
+  const labelOf = (x: { mn: string; en: string }) => (useEn ? x.en : x.mn);
+  const text = (key: NavStringKey) => navText(useEn ? 'en' : 'mn', key);
+  const t = (key: UiKey) => ui(useEn ? 'en' : 'mn')(key);
+  const labelProps = uiTextAttrs(uiMode);
   const label = (x: { mn: string; en: string }, className = '') => (
     <span
+      key={uiMode}
+      data-ui-i18n=""
       {...labelProps}
       className={`${className} ${labelProps.className || ''}`.trim() || undefined}
     >
       {labelOf(x)}
     </span>
   );
-  const textLabel = (key: NavStringKey) => <span {...labelProps}>{text(key)}</span>;
+  const textLabel = (key: NavStringKey) => (
+    <span key={uiMode} data-ui-i18n="" {...labelProps}>
+      {text(key)}
+    </span>
+  );
 
   // Hero дээр (самбар, утасны цэс хаалттай үед) тунгалаг дэвсгэр, цагаан бичиг
   const onHero = overlayPage && !pastHero && !activeMenu && !isMobileOpen;
@@ -267,6 +278,8 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
 
   return (
     <>
+      {/* Анивчилтгүй хэл солих gate (useSiteLang.ts): main-ээс өмнө parse хийгдэнэ. Hydration үед React энэ node-ийг хэвээр авна */}
+      <script dangerouslySetInnerHTML={UI_GATE_HTML} suppressHydrationWarning />
       <header
         ref={headerRef}
         onBlur={handleBlur}
@@ -323,7 +336,12 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                   aria-expanded={isActive}
                   aria-controls={`nav-panel-${section.id}`}
                   onClick={(e) => toggleSection(section.id, e)}
-                  className={`relative flex gap-1.5 items-center h-full whitespace-nowrap text-[15px] min-[1536px]:text-[16px] font-semibold rounded-md outline-none transition-colors duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[#15803d] after:transition-opacity ${
+                  className={`relative flex gap-1.5 items-center h-full ${
+                    // Google орчуулсан хэлүүд (RU г.м.) англиас урт болдог: 2 мөрт багтааж хэл сонгогчийг түлхэхгүй
+                    uiMode === 'other'
+                      ? 'max-w-[11rem] text-left text-[14px] leading-tight'
+                      : 'whitespace-nowrap text-[15px] min-[1536px]:text-[16px]'
+                  } font-semibold rounded-md outline-none transition-colors duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[#15803d] after:transition-opacity ${
                     isActive ? 'after:opacity-100' : 'after:opacity-0'
                   } ${
                     onHero
@@ -496,7 +514,6 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                     >
                       <NavItemLink
                         item={item}
-                        english={isEnglish}
                         onClick={closeMenu}
                         className="block text-[20px] font-bold leading-tight text-gray-900 hover:text-[#15803d] transition-colors xl:text-[21px]"
                         badgeClassName="inline-block ml-2 py-0.5 px-2 align-middle text-[10px] font-bold rounded-full"
@@ -509,7 +526,6 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                             <li key={`${child.href}-${child.mn}`}>
                               <NavItemLink
                                 item={child}
-                                english={isEnglish}
                                 onClick={closeMenu}
                                 className="group flex gap-2 items-baseline text-[15px] leading-snug text-gray-600 hover:text-gray-900 transition-colors"
                                 badgeClassName="ml-1 py-0.5 px-1.5 text-[10px] font-bold rounded-full"
@@ -524,7 +540,7 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                       <ViewAllLink
                         item={item}
                         label={
-                          <span {...labelProps}>
+                          <span key={uiMode} data-ui-i18n="" {...labelProps}>
                             {text('viewAll')}
                             {more ? ` (${allChildren.length})` : ''}
                           </span>
@@ -589,7 +605,6 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                           ) : (
                             <NavItemLink
                               item={item}
-                              english={isEnglish}
                               onClick={closeMenu}
                               className="block py-2.5 pl-3 text-[17px] font-semibold text-gray-800"
                               badgeClassName="ml-2 py-0.5 px-1.5 text-[10px] font-bold rounded-full"
@@ -606,7 +621,6 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                                 <li key={`${child.href}-${child.mn}`}>
                                   <NavItemLink
                                     item={child}
-                                    english={isEnglish}
                                     onClick={closeMenu}
                                     className="flex gap-2 items-baseline py-1 text-base text-gray-600"
                                     badgeClassName="ml-1 py-0.5 px-1.5 text-[10px] font-bold rounded-full"
@@ -672,12 +686,11 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
           >
             {/* Толгой хэсэг */}
             <div className="flex justify-between items-center pb-3 mb-4 border-b border-neutral-100">
-              <span className="font-mono text-xs font-bold tracking-widest text-neutral-400 uppercase">
-                Сайт дотроос хайх
-              </span>
+              <Ui k="search.title" className="font-mono text-xs font-bold tracking-widest text-neutral-400 uppercase" />
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
+                aria-label={t('search.close')}
                 className="flex justify-center items-center w-8 h-8 text-xs text-neutral-600 bg-neutral-100 hover:bg-neutral-200 rounded-full cursor-pointer"
               >
                 ✕
@@ -690,7 +703,7 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Юу хайж байна? (Жишээ: Хөвсгөл, Виз, Төлөвлөгч, Бааз, Машин...)"
+                placeholder={t('search.placeholder')}
                 className="py-3.5 px-5 w-full text-sm font-medium text-neutral-900 placeholder:text-neutral-400 bg-neutral-50 focus:bg-white rounded-2xl border border-neutral-200 focus:border-[#15803d] outline-none transition-all"
                 autoFocus
               />
@@ -700,7 +713,7 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                   onClick={() => setSearchQuery('')}
                   className="absolute top-1/2 right-4 text-xs font-bold text-neutral-400 hover:text-neutral-700 -translate-y-1/2 cursor-pointer"
                 >
-                  Цэвэрлэх
+                  <Ui k="search.clear" />
                 </button>
               )}
             </div>
@@ -710,26 +723,17 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
               {searchQuery.trim() === '' ? (
                 /* 1. Юу ч бичээгүй үед гарч ирэх бэлэн товчнууд */
                 <div className="py-4">
-                  <span className="block mb-2 font-mono text-xs font-bold text-neutral-400">
-                    Түгээмэл хайлтууд:
-                  </span>
+                  <Ui k="search.popular" className="block mb-2 font-mono text-xs font-bold text-neutral-400" />
                   <div className="flex flex-wrap gap-2">
-                    {[
-                      'Хөвсгөл',
-                      'Виз',
-                      'Говь',
-                      'Машин түрээс',
-                      'Төлөвлөгч',
-                      'Жуулчны бааз',
-                      'Тэрэлж',
-                    ].map((item) => (
+                    {/* Хайлтын индекс монгол тул товч дарахад mn түлхүүрээр хайна; шошго нь хэлээрээ */}
+                    {POPULAR_SEARCHES.map((key) => (
                       <button
-                        key={item}
+                        key={key}
                         type="button"
-                        onClick={() => setSearchQuery(item)}
+                        onClick={() => setSearchQuery(UI[key].mn)}
                         className="py-1.5 px-3 text-xs font-medium text-neutral-700 hover:text-white bg-neutral-100 hover:bg-[#15803d] rounded-xl transition-colors cursor-pointer"
                       >
-                        {item}
+                        <Ui k={key} />
                       </button>
                     ))}
                   </div>
@@ -876,9 +880,10 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                   if (results.length === 0) {
                     return (
                       <div className="py-12 text-xs text-center text-neutral-400">
-                        <span className="block mb-2 text-2xl">🔍</span>"
-                        {searchQuery}" гэсэн түлхүүр үгээр илэрц олдсонгүй. Өөр
-                        үгээр хайж үзнэ үү.
+                        <span className="block mb-2 text-2xl">🔍</span>
+                        <span key={uiMode} data-ui-i18n="" {...labelProps}>
+                          {ui(useEn ? 'en' : 'mn')('search.noResults', { q: searchQuery })}
+                        </span>
                       </div>
                     );
                   }
@@ -912,8 +917,8 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
 
             {/* Доод хөл хэсэг */}
             <div className="flex justify-between items-center pt-3 mt-3 font-mono text-[11px] text-neutral-400 border-t border-neutral-100">
-              <span>Хайх үгээ бичихэд шууд шүүгдэнэ</span>
-              <span>Дарж хуудас руу үсрэнэ</span>
+              <Ui k="search.hintType" />
+              <Ui k="search.hintClick" />
             </div>
           </div>
         </div>

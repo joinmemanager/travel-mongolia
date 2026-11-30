@@ -4,6 +4,7 @@ import Image from 'next/image';
 
 import CultureFestivals from '@/components/CultureFestivals';
 import HeroFlight from '@/components/HeroFlight';
+import { Ui } from '@/components/i18n/Ui';
 import RegionMap from '@/components/RegionMap';
 import SeasonRecommendations from '@/components/SeasonRecommendations';
 import TopDestinations from '@/components/TopDestinations';
@@ -13,7 +14,7 @@ import { client as baseClient, rethrowOutage } from '@/lib/contentful';
 import { getProvinceSliderImages } from '@/lib/provinceSlider';
 import { SHORTS_BASE } from '@/lib/shorts';
 import { getShortsTopics } from '@/lib/shortsData';
-import { VIDEOS_BASE, VIDEOS_HOME_COUNT, VIDEOS_TITLE } from '@/lib/videos';
+import { VIDEOS_BASE, VIDEOS_HOME_COUNT } from '@/lib/videos';
 import { getVideos } from '@/lib/videosData';
 const client = baseClient as any;
 
@@ -72,15 +73,19 @@ export default async function Home() {
       {/* 4. БОГИНО БИЧЛЭГ: сэдвийн табууд + нэг мөр YouTube Shorts (lib/shortsData.ts, components/shorts/) */}
       {shorts.length > 0 && (
         <section aria-labelledby="shorts-heading" className="py-10 px-6 mx-auto max-w-7xl sm:px-10">
+          {/* Гарчиг, холбоос: lib/i18n/ui.ts (MN-ээс бусад хэлэнд англи эхээс орчуулагдана) */}
           <div className="flex gap-4 justify-between items-end mb-4">
-            <h2 id="shorts-heading" className="text-xl font-black tracking-tight text-neutral-900 sm:text-3xl">
-              Монголыг богино бичлэгээр
-            </h2>
+            <Ui
+              k="home.shorts"
+              as="h2"
+              id="shorts-heading"
+              className="text-xl font-black tracking-tight text-neutral-900 sm:text-3xl"
+            />
             <Link
               href={SHORTS_BASE}
               className="flex shrink-0 gap-1 items-center text-xs font-bold text-neutral-900 hover:text-[#15803d]"
             >
-              Бүх бичлэг →
+              <Ui k="home.shortsAll" suffix={<span aria-hidden="true"> →</span>} />
             </Link>
           </div>
           <ShortsTabs categories={shorts} />
@@ -94,15 +99,13 @@ export default async function Home() {
               Ногоон нь Shorts-ийн идэвхтэй ангиллын товчтой ижил (#15803d). Серверт нэг удаа render хийгдэх
               статик бичвэр тул Google Translate орчуулсан ч React дахин хөндөхгүй; тоо, сум notranslate. */}
           <div className="flex flex-col gap-3 mb-5 sm:flex-row sm:gap-4 sm:justify-between sm:items-center">
-            <h2 id="videos-heading" className="text-xl font-black tracking-tight text-neutral-900 sm:text-3xl">
-              {VIDEOS_TITLE}
-            </h2>
+            <Ui k="videos.title" as="h2" id="videos-heading" className="text-xl font-black tracking-tight text-neutral-900 sm:text-3xl" />
             <Link
               href={VIDEOS_BASE}
               data-ga-event="videos_view_all"
               className="inline-flex shrink-0 gap-2 justify-center items-center py-2.5 px-5 w-full text-[15px] font-medium text-white rounded-full shadow-sm transition-colors sm:w-auto sm:text-base bg-[#15803d] hover:bg-[#166534] focus-visible:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2"
             >
-              <span>Бүх бичлэгийг үзэх</span>
+              <Ui k="videos.viewAll" />
               <span translate="no" className="notranslate">
                 ({videos.length})
               </span>

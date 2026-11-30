@@ -7,6 +7,7 @@ import type { SliderImage } from '@/lib/provinceSlider';
 import React, { useState } from 'react';
 
 import { Language, useLanguage } from './LanguageContext';
+import { useUiMode } from './useSiteLang';
 
 interface ProvinceData {
   id: string;
@@ -470,6 +471,7 @@ const PROVINCES: ProvinceData[] = [
 // images: аймаг бүрийн өөрийн Contentful зураг (lib/provinceSlider.ts, app/page.tsx серверт сонгоно)
 export default function RegionMap({ images = {} }: { images?: Record<string, SliderImage> }) {
   const { locale, t } = useLanguage();
+  const siteMode = useUiMode();
   const [currentIndex, setCurrentIndex] = useState(0);
   const activeProvince = PROVINCES[currentIndex];
   const photo = images[activeProvince.id];
@@ -487,7 +489,10 @@ export default function RegionMap({ images = {} }: { images?: Record<string, Sli
     activeProvince.description[locale] || activeProvince.description.mn;
 
   // Текстийн уртад тохируулан шошгоны өргөнийг хангалттай урт тооцно
-  const badgeWidth = Math.max(160, localizedName.length * 15 + 40);
+  // Газрын зургийн SVG шошго: Google Translate SVG <text>-ийг орчуулдаггүй тул MN-ээс бусад хэлэнд англи нэр
+  // (translate="no", газрын нэр). Сайтын хэл: googtrans (useSiteLang.ts).
+  const mapLabel = siteMode === 'mn' ? localizedName : activeProvince.name.en || localizedName;
+  const badgeWidth = Math.max(160, mapLabel.length * 15 + 40);
 
   return (
     <section
@@ -625,7 +630,7 @@ export default function RegionMap({ images = {} }: { images?: Record<string, Sli
                       strokeWidth="2"
                       opacity="0.95"
                     />
-                    <text
+                    <text className="notranslate"
                       x="12"
                       y="9"
                       fill="#ffffff"
@@ -633,7 +638,7 @@ export default function RegionMap({ images = {} }: { images?: Record<string, Sli
                       fontWeight="700"
                       fontFamily="Roboto, sans-serif"
                     >
-                      📍 {localizedName}
+                      📍 {mapLabel}
                     </text>
                   </g>
                 </g>

@@ -18,6 +18,7 @@ import { metadata as siteMetadata } from '@/app/(site)/layout';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/components/LanguageContext';
 import Navbar from '@/components/Navbar';
+import { UiLangProvider } from '@/components/useSiteLang';
 import { siteFont } from '@/lib/fonts';
 import { LOCALES, localeByPrefix } from '@/lib/i18n/locales';
 import {
@@ -48,14 +49,17 @@ export default async function LangRootLayout({ children, params }: { children: R
     <html lang={l.hreflang} className={siteFont.variable}>
       <body className="font-sans bg-white text-neutral-900 antialiased" data-site-lang={l.code}>
         <LanguageProvider>
-          <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
-          {children}
-          {/* Footer-ийн дээрх статистик (SiteStatsSection) энд байхгүй: шошгууд зөвхөн монгол (lib/siteStats.ts) */}
-          <Footer
-            groups={visibleSections(FOOTER_NAVIGATION, preview)}
-            legal={visibleItems(FOOTER_LEGAL, preview)}
-            aboutHref={liveHref(ABOUT_US_HREF)}
-          />
+          {/* UI бичвэр (цэс, footer, <Ui>) URL-ын хэлээр: cookie биш, SSR-ээс зөв (payload-report.md §16) */}
+          <UiLangProvider lang={l.code}>
+            <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
+            {children}
+            {/* Footer-ийн дээрх статистик (SiteStatsSection) энд байхгүй: шошгууд зөвхөн монгол (lib/siteStats.ts) */}
+            <Footer
+              groups={visibleSections(FOOTER_NAVIGATION, preview)}
+              legal={visibleItems(FOOTER_LEGAL, preview)}
+              aboutHref={liveHref(ABOUT_US_HREF)}
+            />
+          </UiLangProvider>
         </LanguageProvider>
       </body>
       {/* Google Analytics 4: (site)/layout.tsx-тэй ижил ID */}

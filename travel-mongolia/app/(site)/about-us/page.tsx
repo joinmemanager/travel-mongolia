@@ -4,7 +4,8 @@ import React from 'react';
 
 import AboutHeroSentence from '@/components/about/AboutHeroSentence';
 import TeamGrid from '@/components/about/TeamGrid';
-import { type TeamGroup } from '@/data/team';
+import TeamSectionHeading from '@/components/about/TeamSectionHeading';
+import { TEAM_GROUPS } from '@/data/team';
 import { IMAGES, type SiteImage } from '@/lib/images';
 import { getTeamMembers, teamOf } from '@/lib/team';
 import { SITE_LANGUAGES } from '@/lib/languages';
@@ -12,8 +13,10 @@ import { metaFor } from '@/lib/pageMeta';
 import { PROVINCE_NAMES } from '@/lib/provinceNames';
 import { getSiteStats } from '@/lib/siteStats';
 
-// «Бидний тухай». Production дээр SHOW_ABOUT_US (lib/navigation.ts) false үед noindex, sitemap-гүй
-// (PAGE_STATUS draft → metaFor), footer-ийн холбоос нуугдана. Хүмүүс: Payload-ийн «Бидний тухай: хүмүүс» (lib/team.ts), хоосон бол data/team.ts-ийн жишээ.
+// «Бидний тухай». SHOW_ABOUT_US (lib/navigation.ts) true: индексжинэ, sitemap-д орно, footer-т холбоос гарна
+// (false болговол production дээр noindex, sitemap-гүй, холбоос нуугдана). Хүмүүс (гүйцэтгэх баг, уран бүтээлчдийн
+// баг): CMS_SOURCE=payload үед Payload-ийн `team` collection (lib/team.ts), хоосон/алдаатай бол data/team.ts.
+// Hero-ийн тоонууд зөвхөн сайтын бодит өгөгдлөөс; зохиомол тоо/статистик нэмэхгүй.
 export const metadata = metaFor('/about-us');
 
 // Коллаж: Монголынх нь шалгагдсан зургууд (lib/images.ts, docs/plan/images.md). Зүүн талд том, баруун талд 4 жижиг.
@@ -21,12 +24,6 @@ const COLLAGE: SiteImage[] = [IMAGES.whiteHorse, IMAGES.herderBoy, IMAGES.eagleH
 
 // Tooltip-ийн хэлний жагсаалт (lib/languages.ts-ийн дарааллаар)
 const LANGUAGE_LIST = 'MN · EN · 中文 · РУ · 한국어 · 日本語';
-
-const SECTIONS: { group: TeamGroup; title: string; intro: string }[] = [
-  { group: 'advisor', title: 'Зөвлөхүүд', intro: 'Чиглэл, чанарыг тодорхойлоход тусалдаг салбарын мэргэжилтнүүд.' },
-  { group: 'team', title: 'Гүйцэтгэх баг', intro: 'Сайтыг өдөр бүр хөгжүүлж, мэдээллийг шинэчилдэг баг.' },
-  { group: 'creator', title: 'Уран бүтээлчид', intro: 'Зураг, бичлэг, нийтлэлээрээ Монголыг харуулдаг уран бүтээлчид.' },
-];
 
 export default async function AboutUsPage() {
   // Тоонууд footer-ийн статистиктай нэг эх сурвалжаас (өдөрт 1 кэш). Олдохгүй бол аймаг: lib/provinceNames.ts
@@ -70,20 +67,16 @@ export default async function AboutUsPage() {
         <p className="absolute right-3 bottom-2 text-[10px] text-white/70">Зураг: Unsplash, Travel Hub Mongolia</p>
       </section>
 
-      {/* 2–4. Зөвлөхүүд, гүйцэтгэх баг, уран бүтээлчид */}
-      {SECTIONS.map((s, i) => (
+      {/* 2–3. Гүйцэтгэх баг, уран бүтээлчдийн баг. Хэл mn биш бол нэр латинаар, текст англиар
+          (components/about/teamLang.tsx); анивчилтгүй солих gate нь Navbar-т (useSiteLang.ts) */}
+      {TEAM_GROUPS.map((s, i) => (
         <section
           key={s.group}
           aria-labelledby={`about-${s.group}`}
           className={`py-14 md:py-20 ${i % 2 ? 'bg-[#f6f7f4]' : 'bg-white'}`}
         >
           <div className="px-6 mx-auto max-w-7xl sm:px-10 lg:px-16">
-            <div className="mb-10 text-center md:mb-12">
-              <h2 id={`about-${s.group}`} className="text-2xl font-extrabold tracking-tight text-neutral-900 md:text-3xl">
-                {s.title}
-              </h2>
-              <p className="mx-auto mt-2 max-w-2xl text-neutral-600">{s.intro}</p>
-            </div>
+            <TeamSectionHeading id={`about-${s.group}`} title={s.title} intro={s.intro} />
             <TeamGrid members={teamOf(members, s.group)} group={s.group} />
           </div>
         </section>

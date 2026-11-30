@@ -48,8 +48,17 @@ export function useShortsLang(): { lang: ShortsLang; byTopic: ByTopic | null } {
   return { lang, byTopic: lang === 'mn' ? null : byTopic };
 }
 
-// Google Translate (pageLanguage: 'mn') зөвхөн монгол бичвэрийг орчуулна: бусад хэлний бичлэгийн
-// гарчиг, lib/shortsI18n.ts-ийн бичвэрийг дахин орчуулахгүй (translate="no" + notranslate).
+// lib/shortsI18n.ts-ийн бичвэр аль хэдийн сонгосон хэлээр тул Google дахин орчуулахгүй (translate="no").
 export const NO_TRANSLATE = { translate: 'no', className: 'notranslate' } as const;
-export const titleTranslate = (v: Short): { translate?: 'no'; className?: string } =>
-  (v.lang || 'mn') === 'mn' ? {} : NO_TRANSLATE;
+
+// Бичлэгийн гарчиг (siteLang = googtrans-ийн хэл):
+//   монгол гарчиг                 → {} (Google монголоос орчуулна)
+//   гарчгийн хэл = сайтын хэл      → translate="no" (аль хэдийн тухайн хэлээр)
+//   өөр (жишээ нь RU-д англи playlist-ийн fallback) → lang="<гарчгийн хэл>": Google тэр хэлнээс орчуулна.
+//   Өмнө нь энэ тохиолдолд translate="no" байсан тул RU/ZH-д гарчиг англиар үлддэг байв.
+export const titleTranslate = (v: Short, siteLang: string): { lang?: string; translate?: 'no'; className?: string } => {
+  const lang = v.lang || 'mn';
+  if (lang === 'mn') return {};
+  if (lang === siteLang) return { lang, ...NO_TRANSLATE };
+  return { lang };
+};

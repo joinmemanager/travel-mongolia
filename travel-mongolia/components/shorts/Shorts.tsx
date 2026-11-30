@@ -19,6 +19,8 @@ import {
 } from '@/lib/shorts';
 import { shortsName, type ShortsText, shortsText } from '@/lib/shortsI18n';
 
+import { useSiteLang } from '../useSiteLang';
+
 import { NO_TRANSLATE, titleTranslate, useShortsLang } from './useShortsLang';
 
 // YouTube Shorts-ийн босоо картууд + сайт дотор тоглуулах modal (lib/shorts.ts, өгөгдөл lib/shortsData.ts).
@@ -62,12 +64,14 @@ function T({ children }: { children: React.ReactNode }) {
   return <span {...NO_TRANSLATE}>{children}</span>;
 }
 
-// Бичлэгийн гарчиг: монгол бол Google Translate орчуулна, бусад хэлнийх хэвээр.
+// Бичлэгийн гарчиг: дүрэм useShortsLang.ts-ийн titleTranslate-д (монгол → Google орчуулна, сайтын хэлээр →
+// translate="no", англи fallback → lang="en"-ээр Google орчуулна).
 // Дуудах газар key={video.id}: Google Translate солисон текстийг React шинэчлэхгүй, шинээр үүсгэнэ.
 function VideoTitle({ video, className }: { video: Short; className?: string }) {
-  const tr = titleTranslate(video);
+  const siteLang = useSiteLang();
+  const tr = titleTranslate(video, siteLang);
   return (
-    <span {...tr} className={`${className || ''} ${tr.className || ''}`.trim() || undefined}>
+    <span key={tr.lang || 'mn'} {...tr} className={`${className || ''} ${tr.className || ''}`.trim() || undefined}>
       {video.title}
     </span>
   );

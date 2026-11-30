@@ -7,7 +7,7 @@ import type { NavItem, NavSection } from '@/lib/navigation';
 
 import Analytics from './Analytics';
 import NavItemLink from './NavItemLink';
-import { useSiteLang } from './useSiteLang';
+import { Ui } from './i18n/Ui';
 
 // Баганын холбоосууд lib/navigation.ts-ийн FOOTER_NAVIGATION, FOOTER_LEGAL-аас ирнэ
 export default function Footer({
@@ -19,8 +19,8 @@ export default function Footer({
   legal: NavItem[];
   aboutHref?: string;
 }) {
-  const isEnglish = useSiteLang() === 'en';
-  const labelOf = (x: { mn: string; en: string }) => (isEnglish ? x.en : x.mn);
+  // UI бичвэр: lib/i18n/ui.ts + components/i18n/Ui.tsx (MN → монгол, EN → англи translate=no, бусад → англи lang=en)
+  const L = (x: { mn: string; en: string }) => <Ui v={x} />;
   const badgeClass =
     'ml-2 py-0.5 px-1.5 text-[10px] font-bold rounded-full';
 
@@ -42,11 +42,7 @@ export default function Footer({
                 className="w-auto h-11"
               />
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-neutral-400">
-              Монгол орны онгон дагшин байгаль, нүүдэлчдийн олон зуун жилийн
-              баялаг өв соёл, хязгааргүй уудам тал нутгийн аяллыг албан ёсны
-              мэдээллээр хүргэж байна.
-            </p>
+            <Ui k="footer.intro" as="p" className="max-w-sm text-sm leading-relaxed text-neutral-400" />
 
             {/* «Бидний тухай →»: layout liveHref-ээр дамжуулна (SHOW_ABOUT_US false үед production дээр undefined) */}
             {aboutHref && (
@@ -54,18 +50,14 @@ export default function Footer({
                 href={aboutHref}
                 className="inline-block text-xs font-semibold tracking-wider text-neutral-400 uppercase hover:text-white transition-colors"
               >
-                <span {...(isEnglish ? { translate: 'no' as const, className: 'notranslate' } : {})}>
-                  {isEnglish ? 'About us' : 'Бидний тухай'}
-                </span>
+                <Ui k="footer.about" />
                 <span aria-hidden="true"> →</span>
               </Link>
             )}
 
             {/* Сошиал сувгууд */}
             <div className="space-y-2">
-              <span className="block text-xs font-semibold tracking-wider text-neutral-400 uppercase">
-                Биднийг дагаарай
-              </span>
+              <Ui k="footer.follow" className="block text-xs font-semibold tracking-wider text-neutral-400 uppercase" />
               <div className="flex gap-3 items-center">
                 {/* Facebook */}
                 <a
@@ -113,19 +105,18 @@ export default function Footer({
           {groups.map((group) => (
             <div key={group.id} className="space-y-4">
               <h4 className="text-sm font-bold tracking-wider text-neutral-200 uppercase">
-                {labelOf(group)}
+                {L(group)}
               </h4>
               <ul className="space-y-2.5 text-sm text-neutral-400">
                 {group.items.map((item) => (
                   <li key={`${item.href}-${item.mn}`}>
                     <NavItemLink
                       item={item}
-                      english={isEnglish}
                       className="hover:text-white transition-colors"
                       badgeClassName={badgeClass}
                       tone="dark"
                     >
-                      {labelOf(item)}
+                      {L(item)}
                     </NavItemLink>
                   </li>
                 ))}
@@ -135,9 +126,7 @@ export default function Footer({
 
           {/* 4-р багана: Холбоо барих мэдээлэл */}
           <div className="space-y-4">
-            <h4 className="text-sm font-bold tracking-wider text-neutral-200 uppercase">
-              Холбоо барих
-            </h4>
+            <Ui k="footer.contact" as="h4" className="text-sm font-bold tracking-wider text-neutral-200 uppercase" />
             <div className="space-y-3 text-sm text-neutral-400">
               {/* Имэйл */}
               <div className="flex gap-2.5 items-start">
@@ -164,7 +153,7 @@ export default function Footer({
               {/* Хаяг */}
               <div className="flex gap-2.5 items-start">
                 <span className="mt-0.5 text-[#15803d]">📍</span>
-                <span>Улаанбаатар хот, Сүхбаатар дүүрэг, Чонон бөрт төв</span>
+                <Ui k="footer.address" />
               </div>
             </div>
           </div>
@@ -173,20 +162,18 @@ export default function Footer({
         {/* Доод хэсэг */}
         <div className="flex flex-col gap-4 justify-between items-center pt-8 text-xs text-neutral-500 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} Mongolia Tourism. Бүх эрх хуулиар
-            хамгаалагдсан.
+            © {new Date().getFullYear()} Mongolia Tourism. <Ui k="footer.rights" />
           </p>
           <div className="flex gap-6 items-center">
             {legal.map((item) => (
               <NavItemLink
                 key={`${item.href}-${item.mn}`}
                 item={item}
-                english={isEnglish}
                 className="hover:text-neutral-300 transition-colors"
                 badgeClassName={badgeClass}
                 tone="dark"
               >
-                {labelOf(item)}
+                {L(item)}
               </NavItemLink>
             ))}
           </div>
