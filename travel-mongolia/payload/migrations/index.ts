@@ -3,6 +3,7 @@ import * as migration_20261120_042234_r2_storage from './20261120_042234_r2_stor
 import * as migration_20261120_100000_mn_collation from './20261120_100000_mn_collation';
 import * as migration_20261124_024225_admin_2fa from './20261124_024225_admin_2fa';
 import * as migration_20261124_024919_team from './20261124_024919_team';
+import * as migration_20261130_055816_team_v2 from './20261130_055816_team_v2';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261124_024919_team.up,
     down: migration_20261124_024919_team.down,
-    name: '20261124_024919_team'
+    name: '20261124_024919_team',
+  },
+  {
+    up: migration_20261130_055816_team_v2.up,
+    down: migration_20261130_055816_team_v2.down,
+    name: '20261130_055816_team_v2'
   },
 ];

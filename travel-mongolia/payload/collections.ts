@@ -236,8 +236,9 @@ export const media: CollectionConfig = {
   ],
 };
 
-// «Бидний тухай» (/about-us)-ийн хүмүүс: зөвлөхүүд, гүйцэтгэх баг, уран бүтээлчид. Хуудас lib/team.ts-ээр уншина
-// (CMS_SOURCE=payload; нийтлэгдсэн хүн байхгүй бол data/team.ts-ийн жишээ). Талбарууд data/team.ts-ийн TeamMember-тэй.
+// «Бидний тухай» (/about-us)-ийн хүмүүс: гүйцэтгэх баг, уран бүтээлчдийн баг. Хуудас lib/team.ts-ээр уншина
+// (CMS_SOURCE=payload; нийтлэгдсэн хүн байхгүй бол data/team.ts). Талбарууд data/team.ts-ийн TeamMember-тэй; анхны
+// өгөгдлийг scripts/payload/seed-team.ts оруулна.
 const revalidateAboutUs = async ({ doc, context }: { doc: any; context?: any }) => {
   if (context?.skipRevalidate) return doc;
   try {
@@ -263,22 +264,40 @@ export const team: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 10 },
   hooks: { afterChange: [revalidateAboutUs], afterDelete: [revalidateAboutUs] },
   fields: [
+    // mn: кирилл нэр; en: латин бичлэг (хэл солиход). data/team.ts-тэй ижил бүтэц (name/role/bio × {mn, en})
     { name: 'name', label: 'Нэр', type: 'text', required: true, localized: true },
     {
       name: 'group',
       label: 'Хэсэг',
       type: 'select',
       required: true,
-      defaultValue: 'team',
+      defaultValue: 'executive',
       options: [
-        { label: 'Зөвлөхүүд', value: 'advisor' },
-        { label: 'Гүйцэтгэх баг', value: 'team' },
-        { label: 'Уран бүтээлчид', value: 'creator' },
+        { label: 'Гүйцэтгэх баг', value: 'executive' },
+        { label: 'Уран бүтээлчдийн баг', value: 'creative' },
       ],
       access: { update: notTranslator },
     },
     { name: 'role', label: 'Албан тушаал / мэргэжил', type: 'text', localized: true },
-    { name: 'bio', label: 'Танилцуулга (1–2 өгүүлбэр)', type: 'textarea', localized: true, admin: { description: 'Карт дээр дарахад гарна.' } },
+    { name: 'bio', label: 'Танилцуулга', type: 'textarea', localized: true, admin: { description: 'Карт дээр дарахад гарна.' } },
+    {
+      name: 'email',
+      label: 'Имэйл',
+      type: 'email',
+      access: { update: notTranslator },
+      admin: { description: 'Заавал биш. Карт дээр харагдана. Утасны дугаар оруулахгүй.' },
+    },
+    {
+      // data/team.ts-ийн id (латин, жишээ «bilguun»). seed-team.ts үүгээр upsert хийнэ — дахин ажиллуулахад давхардахгүй
+      name: 'slug',
+      label: 'Түлхүүр (латин)',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      access: { update: notTranslator },
+      admin: { position: 'sidebar', description: 'Жижиг латин үсэг, зураас (жишээ: bilguun). Давхардахгүй.' },
+    },
     {
       name: 'photo',
       label: 'Зураг',

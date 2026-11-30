@@ -132,27 +132,57 @@ R2-ийн CORS-д сайтын домэйнээс `PUT` зөвшөөрөх (admi
 
 ## 6. 12/1-ний шилжилт — алхам алхмаар
 
-**Өмнө (11/20–11/30):** түлхүүр (§5) → `feat/payload`-ийг push хийж preview (таны зөвшөөрлөөр) → preview-д
-`CMS_SOURCE=payload`, Neon-д migration, бүтэн импорт → `verify.ts` + `compare-urls.mjs` → редакторуудад admin-ий
-заавар, хэрэглэгч үүсгэх → `main`-ийн өөрчлөлтийг `feat/payload` руу merge (шинэ файлыг `app/(site)/`-д зөөх).
+_Шинэчилсэн: 11/30 (§17-ийн бэлтгэлийн дараа). «Та» = эзэмшигч, «Claude» = Claude Code (энэ worktree-д)._
 
-**12/1 (ачаалал багатай цагт, ≈3 цаг):**
+**Одоогийн нөхцөл (11/30):**
+- Vercel **Production** env бэлэн: `DATABASE_URI` (Neon), `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL`, шинэ `PAYLOAD_SECRET` (Preview-ийнхээс өөр). **`CMS_SOURCE` Production-д
+  хараахан байхгүй.**
+- `main`-ий одоогийн код `CMS_SOURCE`, `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`-ийг огт уншдаггүй (шалгасан: `git grep` 0) →
+  эдгээрийг Production-д урьдчилан нэмсэн нь одоогийн сайтад нөлөөгүй, redeploy шаардахгүй.
+- `feat/payload` дээр `main` (`e78f177`, 11/30 хүртэлх) merge хийгдсэн, локал build/шалгалт амжилттай (§17).
+- **Neon-д хараахан хийгээгүй:** `team_v2` migration (магадгүй `team` ч мөн — `prodMigrations` байхгүй тул build
+  migration ажиллуулдаггүй; 12/1-нд `migrate:status`-аар харна), 10 хүний seed, эцсийн импорт.
+- Preview (`feat/payload`, Neon) дээр `team_v2` migration ороогүй тул `/about-us` нь Payload-аас уншихад SQL алдаа
+  гарч `data/team.ts` руу буцна (сайт эвдрэхгүй, `console.error` гарна); admin-ий «Бидний тухай: хүмүүс» жагсаалт
+  12/1-ний migration-ий дараа л нээгдэнэ.
+
+**Дүрэм:** Claude `.env.local`-ийн утгыг хэвлэхгүй, Vercel-ийн env-д хүрэхгүй (эрхгүй). Neon руу бичих команд бүрийг
+(migration, импорт, seed) **12/1-нд, 1-р алхмын дараа** л ажиллуулна. `cli.mjs` нь `.env.local`-ийг ачаалдаг тул
+Neon-ий команд `.env.local`-ийн `DATABASE_URI`-аар явна — 2-р алхмаар энэ нь Production-ийнхтой ижил гэдгийг
+баталгаажуулна. `migrate:create`-ийг R2_* хоосон орчинд ажиллуулахгүй (media-ийн `prefix`/`_objectkey`-г устгах
+migration гарна, §17).
+
+**12/1 (ачаалал багатай цагт, ≈3 цаг).** Бүх команд `travel-mongolia/`-аас (экспортоос бусад нь), Node:
+`../.tools/node/node.exe`.
 
 | # | Алхам | Хэн | Шалгах |
 |---|---|---|---|
-| 1 | **Content freeze** зарлах: Contentful-д засвар хийхгүй (дахин бичих session-ийг зогсоох) | Та | — |
-| 2 | Эцсийн экспорт: `node scripts/payload/export-contentful.js --out backups/contentful-export-2026-12-01` (≈16 хүсэлт) | Claude | meta.json-ийн тоо |
-| 3 | Neon-ийн **branch/snapshot** (буцаах цэг) | Claude/Та | Neon → Branches |
-| 4 | Импорт (Production DB, R2): `import.ts --export …2026-12-01` — өөрчлөгдсөнийг л шинэчилнэ | Claude | тайлан: failed 0 |
-| 5 | `verify.ts` — зөрүү 0, тоо таарна; `compare-urls.mjs` — sitemap ижил, хуудсууд ижил | Claude | payload-verify.md |
-| 6 | `feat/payload` → `main` merge, push (таны зөвшөөрлөөр) | Claude | build success |
-| 7 | Vercel Production: `CMS_SOURCE=payload` + §5-ийн бүх хувьсагч → Redeploy | Та/Claude | production deploy success |
-| 8 | Production-ийн 30 гол хаяг: 200, title, canonical; `sitemap.xml`-ийн тоо өмнөхтэй ижил; GA4 realtime, Search Console verification meta | Claude | тайлан |
-| 9 | Admin-д нэг тестийн засвар → нийтлэх → хуудас шинэчлэгдсэн эсэх (кэш, IndexNow) | Та | — |
-| 10 | Freeze-ийг цуцлах: засвар зөвхөн Payload-д | Та | — |
+| 1 | **Content freeze**: Contentful-д засвар хийхгүй, Contentful руу бичдэг өөр session-ийг зогсооно. `main` руу өөр merge хийхгүй | Та | — |
+| 2 | Env-ийн тулгалт (утгыг хуулахгүй, зөвхөн «ижил/өөр» гэж хэлнэ): (a) `.env.local`-ийн `DATABASE_URI` нь Vercel Production-ийн `DATABASE_URI`-тэй **ижил Neon DB/branch** эсэх; (b) `R2_BUCKET`, `R2_PUBLIC_URL` ижил эсэх. Өөр бол `.env.local`-д Production-ийн утгыг тавина | Та | Claude-д «ижил» гэж бичнэ |
+| 3 | Neon-д **буцаах цэг**: Console → Branches → Create branch (`pre-cutover-2026-12-01`, одоогийн production branch-аас) | Та | branch харагдана |
+| 4 | Эцсийн экспорт (repo-ийн үндсээс): `node scripts/payload/export-contentful.js --out backups/contentful-export-2026-12-01` (≈16 унших хүсэлт) | Claude | `meta.json`-ийн тоо 11/20-ныхтой ойр |
+| 5 | Neon migration: `node scripts/payload/cli.mjs migrate:status` → `migrate`. Хүлээгдэж буй: `20261130_055816_team_v2` (+ ороогүй бол `20261124_024919_team`). `team` хоосон тул хөрвүүлэлт 0 мөр | Claude | `migrate:status` бүгд «Yes» |
+| 6 | Импорт (Neon + R2): `node scripts/payload/cli.mjs run scripts/payload/import.ts --export ../backups/contentful-export-2026-12-01` — өөрчлөгдсөнийг л шинэчилнэ | Claude | тайлан: failed 0 |
+| 7 | «Бидний тухай»-ийн 10 хүн: `node scripts/payload/cli.mjs run scripts/payload/seed-team.ts --remote --dry` → `--remote` (зураг R2 руу) | Claude | «Нийтлэгдсэн: 10 (creative 4, executive 6); en дутуу 0, зураггүй 0» |
+| 8 | `cli.mjs run scripts/payload/verify.ts --export ../backups/contentful-export-2026-12-01` — зөрүү 0; `compare-urls.mjs` (snapshot ↔ payload) — sitemap ижил | Claude | `payload-verify.md`, `payload-url-compare.md` |
+| 9 | Admin хэрэглэгч: Neon-д хэрэглэгч байхгүй бол **preview**-ийн `/admin`-аар (ижил Neon) анхны админыг үүсгэнэ — production-д `create-first-user` хаалттай (§12) | Та | `/admin`-д нэвтэрнэ |
+| 10 | Vercel → Settings → Environment Variables → **Production**: `CMS_SOURCE` = `payload` нэмнэ. **Redeploy хийхгүй** (одоогийн `main` үүнийг уншдаггүй; дараагийн алхмын build хэрэглэнэ) | Та | Production-д 8 хувьсагч |
+| 11 | Merge (таны «merge хий» гэсэн зөвшөөрлөөр): `git checkout main && git merge --no-ff feat/payload` → `git push origin main` → `git push origin main:staging`. Энэ build = шилжилт (**production deploy 1 удаа**) | Claude | commit status «Vercel» `success` (travel-mongolia-ilas) |
+| 12 | Production-ийн 30 гол хаяг: 200, title, canonical; `sitemap.xml`-ийн тоо өмнөхтэй ижил; зураг R2-оос (ctfassets 0); `/about-us` 6 + 4, зураг R2; хэл солих EN/RU; Search Console verification meta, GA4 (`G-PBZBEDW93X`) HTML-д 1 удаа | Claude | тайлан |
+| 13 | Admin-д нэг тестийн засвар → нийтлэх → хуудас шинэчлэгдсэн эсэх (кэш, IndexNow) | Та | — |
+| 14 | Freeze-ийг цуцлах: засвар зөвхөн Payload-д | Та | — |
 
-**Буцаах:** Vercel-д `CMS_SOURCE=contentful` → Redeploy (≈5 мин). Contentful-ийг 60 хоног хөндөхгүй.
-12/1-ээс хойш Payload-д орсон засвар Contentful-д байхгүйг анхаар.
+**Deploy-ийн тоо (өдрийн хязгаар):** 12/1-нд production 1 (11-р алхам) + staging-ийн preview 1. Алдаа гарвал
+дахин push хийхээс өмнө шалтгааныг олно; «Deployment rate limited» гарвал зогсоод танд мэдэгдэнэ.
+
+**Буцаах (≈1–5 мин):**
+- Хурдан: Vercel → Deployments → шилжилтээс өмнөх production deploy → **Instant Rollback** (build-гүй, хязгаарт
+  тооцогдохгүй) — Та.
+- Эсвэл: Production-д `CMS_SOURCE` = `contentful` (эсвэл устгах) → Redeploy — `feat/payload`-ийн код Contentful горимд
+  ажилладгийг §11-д шалгасан — Та.
+- Neon-ий өгөгдөл эвдэрсэн бол 3-р алхмын branch-аас сэргээнэ — Та (Claude командыг бэлдэнэ).
+- Contentful-ийг 60 хоног хөндөхгүй. 12/1-ээс хойш Payload-д орсон засвар Contentful-д байхгүйг анхаар.
 
 ## 7. Эрсдэл
 
@@ -387,6 +417,8 @@ robots; session 4 цаг; 5 буруу нууц үг → түгжээ. `tsc` —
 
 ## 15. 11/25: «Бидний тухай»-ийн 10 хүн — Payload руу орох эсэх, төлөвлөгөө
 
+> **11/30: 1–5-р алхам хийгдсэн (§17).** Neon-д migration, seed — 12/1-нд (§6, 5 ба 7-р алхам). 6-р алхам хэвээр.
+
 **Нөхцөл байдал.** `main` дээр (`feat/about-us-team`) `data/team.ts`-д бодит 10 хүн орсон: гүйцэтгэх баг 6, уран
 бүтээлчдийн баг 4; хүн бүр `name/role/bio` × `{mn, en}`, `email` (заавал биш), `photo` (`/images/team/<нэр>.jpg`),
 `group: 'executive' | 'creative'`, `order`. `SHOW_ABOUT_US = true`.
@@ -425,6 +457,7 @@ robots; session 4 цаг; 5 буруу нууц үг → түгжээ. `tsc` —
 дараа seed эндээс уншина.
 
 ## 16. 11/27: `main`-ийн UI хэлний засвар (Google Translate) — 12/1-ний merge-д тусгах
+> **11/30: merge хийгдэж, 1–2-р алхам тусгагдсан (§17).** 3–4 нь тусдаа ажил; 5 — EN-ээр шалгасан, RU нийтэлсэн хуудас байхгүй.
 
 `main` дээр (`feat/i18n-site-wide`, merge `c2163c8`, аудит: `docs/plan/i18n-audit.md`) сайтын тогтмол UI бичвэрийг нэг толинд
 цуглуулж, Google Translate горимд MN-ээс бусад хэлэнд **англи эхээс** (`lang="en"`) орчуулагддаг болгосон. Payload-ын
@@ -457,3 +490,56 @@ robots; session 4 цаг; 5 буруу нууц үг → түгжээ. `tsc` —
    хэрэгтэй мөрөнд `'zh-CN'`, `ru`, `ko`, `ja` талбарыг нэмнэ — Google Translate горимд зөвхөн mn/en ашиглагдана.
 5. Шалгалт: `next build`, `/ru/province/arkhangai` дээр цэс/footer гарч, gate-ийн `<style id="ui-lang-gate">`
    үүсээгүй, console-д hydration алдаагүй; googtrans cookie-той үед ч мөн адил.
+
+## 17. 11/30: 12/1-ний бэлтгэл — `main`-ийн merge, team seed, локал шалгалт
+
+**Merge:** `origin/main` (`e78f177`: about-us 10 хүн + зураг, сайт даяарх i18n, shorts-ийн орос 4 playlist) →
+`feat/payload`. Main-ийн 35 файл; `app/` доторх хуудсууд git rename-ээр `app/(site)/`-д автоматаар орсон
+(`videos/page.tsx`-ийн `<Ui>` г.м.), main-д `app/`-ийн шинэ хуудас нэмэгдээгүй. `app/(site)/layout.tsx` ба Google
+verification / GA4-д хүрээгүй (main-д `app/layout.tsx` өөрчлөгдөөгүй).
+
+| Зөрчил | Шийдэл |
+|---|---|
+| `lib/i18n/ui.ts` (add/add) | §16-ийн дагуу main-ийн хувилбар бүтнээр (`--theirs`). `feat/payload`-ийн 10 түлхүүр main-д үг үсгээрээ байгааг шалгасан, 11/27-ноос хойш шинэ түлхүүр нэмээгүй |
+| `components/useSiteLang.ts` | Хоёулаа: main-ийн SSR хамгаалалт (`typeof document`) → `feat/payload`-ийн URL-ын хэл (`/en/…`) → googtrans cookie |
+| `app/(site)/page.tsx` | main-ийн шинэ `Ui` import-ийг `@/` alias-аар; хэрэглэгдэхээ больсон `VIDEOS_TITLE` import-ийг хассан |
+| `app/(site)/about-us/page.tsx` | main-ийн `TeamSectionHeading`, `TEAM_GROUPS` + `feat/payload`-ийн `getTeamMembers()`/`teamOf()` (CMS-ээс, fallback `data/team.ts`) |
+| `data/team.ts` | Зөвхөн тайлбар: main-ийнхыг авч, Payload/seed-ийн мөрийг шинэчилсэн. Төрөл, өгөгдөл main-ийнх |
+
+**§16-ийн `[lang]` нийцүүлэлт:** `app/(i18n)/[lang]/layout.tsx`-д `<UiLangProvider lang={l.code}>`-оор Navbar,
+children, Footer-ийг ороосон (GA4 мөрөнд хүрээгүй). Navbar/Footer-ийн props main-д өөрчлөгдөөгүй.
+
+**§15-ын team (кодонд):**
+- `payload/collections.ts` `team`: `group` = `executive` («Гүйцэтгэх баг») | `creative` («Уран бүтээлчдийн баг»),
+  `email` (email, localized биш), `slug` (text, required, unique). `name/role/bio` localized хэвээр.
+- Migration `20261130_055816_team_v2`: enum солих, хуучин утгыг хөрвүүлэх (`creator` → `creative`, бусад →
+  `executive`; `down` нь эсрэгээр), `email`, `slug` + unique index. **Анхаар:** `migrate:create`-ийг R2_* хоосон
+  орчинд эхлээд ажиллуулахад `media`-ийн `prefix`, `_objectkey` баганыг (R2 plugin-ийнх) устгах мөр гарсан — Neon-д
+  орсон бол R2 зургийн холбоос эвдэрнэ. Устгаад хуурамч R2_* утгаар (холболтгүй) дахин генерацласан; `media`-д хүрэхгүй.
+- `lib/team.ts`: `locale: 'all'`-оор уншиж `{mn, en}` болгоно, `email`, шинэ group-ууд; en хоосон бол mn.
+- `scripts/payload/seed-team.ts`: `data/team.ts`-ийн 10 хүн → `media` (файлын нэр `team-<нэр>.jpg`, alt mn/en) →
+  `team` (`slug`-аар upsert, mn + en locale, нийтэлсэн). `DATABASE_URI` 127.0.0.1/localhost биш бол `--remote`
+  шаардана (андуурч Neon руу бичихгүй); `--dry`.
+
+**Локал шалгалт** (Postgres 5433, `DATABASE_URI=postgres://…@127.0.0.1:5433/postgres`, R2_* хоосон →
+`.payload-media/`; **Neon, R2 руу юу ч бичээгүй**):
+
+| | Үр дүн |
+|---|---|
+| `migrate` (team_v2) | ✅ 169ms; түр 3 мөр (`creator`, `team`, `advisor`) → `creative`, `executive`, `executive`; `_team_v` ч мөн. Түр мөрийг устгасан. `media.prefix/_objectkey` хэвээр |
+| `seed-team.ts --dry` → бодит → дахин | ✅ «Шинэ 10» → «шинэчилсэн 10» (давхардаагүй); Нийтлэгдсэн 10 (executive 6, creative 4), en дутуу 0, зураггүй 0; media 10 (+ 4 хэмжээ тус бүр) |
+| `next build` (Turbopack, `CMS_SOURCE=payload`) | ✅ 61s compile, 118/118 static, pool timeout 0 |
+| `tsc --noEmit` | өмнөх 2 алдаа л (map/page, RoutesExplorer) |
+| headless Edge (CDP, `next start`) | `/`, `/about-us`, `/province/arkhangai`, `/videos`: 200, H1 нэг, эвдэрсэн зураг 0, console алдаа 0. `/about-us`: «Гүйцэтгэх баг», «Уран бүтээлчдийн баг», 10 зураг Payload-аас (`/api/media/file/team-*-w480.webp`). `/admin` → `create-first-user` (локалд хэрэглэгч 0) |
+| Хэл солих (site, googtrans) | Хэл сонгогчоор **EN**: `googtrans=/mn/en`, H2 «Executive Team / Creative Team», цэс англиар, footer «About us». **RU**: `googtrans=/mn/ru`, Google англи эхээс орчуулсан («Исполнительная команда», «Природное наследие»), console алдаа 0 |
+| `[lang]` route | `/en/province/khentii/dadal`: 200, `<html lang="en">`, цэс/footer англиар (`UiLangProvider`), gate `<style>` үүсээгүй, console алдаа 0 — googtrans=ru cookie-той ч, cookie-гүй ч ижил |
+
+**Шалгаж чадаагүй / анхаарах:**
+- `/ru/...` `[lang]` хуудас: локалд (Neon-д ч) `ru`-гаар нийтэлсэн хуудас байхгүй → 404. Энэ 404 нь `[lang]`
+  layout-гүй Next-ийн анхдагч хуудас (`(i18n)`-д `not-found.tsx` байхгүй; merge-ээс өмнөх байдал). RU-ийн
+  `UiLangProvider`-ийг сайтын хуудсаар шалгаж чадсангүй (локал DB-д түр `ru` нэмж үзсэн — кэшээс уншдаг тул нөлөөгүй,
+  буцааж устгасан). Код нь EN-тэй ижил зам (`uiModeOf('ru')` → англи `lang="en"`).
+- Headless-ийн анхны нэг ажиллуулалтад `/en/province/khentii/dadal` (googtrans=ru cookie-той) ачаалсны дараа хөтөч
+  `https://www.travelhubmongolia.com/` руу шилжсэн. Серверийн хариу 200, redirect-гүй, кодонд ийм шилжүүлэлт олдсонгүй;
+  дараагийн 3 ажиллуулалтад давтагдаагүй. Preview дээр `/en/...` хуудсыг googtrans cookie-той нэг нээж үзнэ үү.
+- Локалд `YOUTUBE_API_KEY` байхгүй: нүүрний бичлэг нуугдсан, `/videos` хоосон — preview дээр шалгана.
