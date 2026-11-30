@@ -1,8 +1,9 @@
 'use client';
 
+import Image, { type ImageLoaderProps } from 'next/image';
 import Link from 'next/link';
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, prefetchDNS, preconnect } from 'react-dom';
 
 import {
   allShorts,
@@ -12,7 +13,7 @@ import {
   type ShortsLang,
   type ShortsTopic,
   shortsHref,
-  shortThumb,
+  shortThumbAt,
   shortThumbFallback,
   youtubeEmbedUrl,
   youtubeShortUrl,
@@ -30,33 +31,83 @@ import { NO_TRANSLATE, titleTranslate, useShortsLang } from './useShortsLang';
 // GA4: картын shorts_play (source: home / section_page), «Бүгдийг үзэх»-ийн shorts_view_all, нүүр хуудасны
 // табын shorts_tab_select (data-ga-event, components/Analytics.tsx). Хэсгийн жагсаалтын shorts_category_select: lib/sections.ts.
 
-// Нүүр зураг: oardefault (босоо) байхгүй бол hqdefault. Байхгүй үед YouTube 404-тэй хамт 120×90
-// саарал зураг буцаадаг (onError ажиллахгүй) тул ачаалсны дараа хэмжээг нь шалгана. Зураг
-// hydration-оос өмнө ачаалагдсан байж болох тул mount үед ч шалгана. Vercel Image Optimization ашиглахгүй.
-function ShortThumb({ id }: { id: string }) {
-  const ref = useRef<HTMLImageElement>(null);
-  const fallback = useCallback(() => {
-    const img = ref.current;
-    if (img && !img.src.endsWith('/hqdefault.jpg')) img.src = shortThumbFallback(id);
-  }, [id]);
-  const check = useCallback(() => {
-    const img = ref.current;
-    if (img?.complete && img.naturalWidth <= 120) fallback();
-  }, [fallback]);
-  useEffect(check, [check]);
+// Нүүр зураг: next/image (srcset + sizes, lazy), loader нь YouTube-ийн CDN-ийн WebP хувилбар руу заана
+// (lib/shorts.ts-ийн shortThumbAt, Vercel Image Optimization ашиглахгүй). Хувилбар байхгүй бол hqdefault.jpg.
+// Байхгүй үед YouTube 404-тэй хамт 120×90 саарал зураг буцаадаг (onError ажиллахгүй) тул ачаалсны дараа
+// хэмжээг нь шалгана. hydration-оос өмнө ачаалагдсан/алдаатай зургийн onLoad/onError-ыг next/image дахин дуудна.
+const ytLoader = ({ src, width }: ImageLoaderProps) => shortThumbAt(src, width);
+const THUMB_CLASS =
+  'object-cover transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105';
+
+function ShortThumb({ id, sizes, eager }: { id: string; sizes: string; eager?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (failed)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={shortThumbFallback(id)}
+        alt=""
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        className={`absolute inset-0 w-full h-full ${THUMB_CLASS}`}
+      />
+    );
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      ref={ref}
-      src={shortThumb(id)}
-      onLoad={check}
-      onError={fallback}
+    <Image
+      loader={ytLoader}
+      src={id}
       alt=""
-      loading="lazy"
-      decoding="async"
-      className="object-cover absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105"
+      fill
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      // eager үед React 19 SSR-д <link rel=preload> нэмдэг (hero-той өрсөлдөнө); low бол нэмэхгүй
+      fetchPriority={eager ? 'low' : undefined}
+      onLoad={(e) => {
+        // srcset-тэй үед naturalWidth нь нягтралаар засагдсан (≈ картын CSS өргөн) тул жижиг бол жинхэнэ
+        // хэмжээг кэшнээс (srcset-гүй Image-аар) шалгана
+        const img = e.currentTarget;
+        if (img.naturalWidth > 120) return;
+        const probe = new window.Image();
+        probe.onload = () => probe.naturalWidth <= 120 && setFailed(true);
+        probe.src = img.currentSrc || img.src;
+      }}
+      onError={() => setFailed(true)}
+      className={THUMB_CLASS}
     />
   );
+}
+
+// Тоглуулагчийн холболтыг урьдчилан нээнэ: карт дээр хулгана очих, хуруу хүрэх, focus үед (iframe-ийн
+// document, script youtube-nocookie.com-оос, фонт fonts.gstatic.com-оос). Дарах хүртэл iframe ачаалагдахгүй.
+function warmPlayer() {
+  preconnect('https://www.youtube-nocookie.com');
+  preconnect('https://fonts.gstatic.com', { crossOrigin: 'anonymous' });
+}
+
+// i.ytimg.com-д холболт: хэсэг дэлгэцэд ойртох үед (lazy зураг ~1250 px-ийн өмнөөс татагддаг тул 2500 px).
+// Хуудасны эхэнд preconnect хийвэл хэсэг хүртэл гүйлгэх хооронд ашиглагдахгүй хаагддаг, LCP-тэй өрсөлддөг.
+// DNS-ийг серверийн HTML-д (dns-prefetch) урьдчилан шийднэ.
+const YTIMG = 'https://i.ytimg.com';
+function useYtimgPreconnect(ref: React.RefObject<HTMLElement | null>) {
+  prefetchDNS(YTIMG);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      preconnect(YTIMG);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          preconnect(YTIMG);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '2500px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
 }
 
 // Орчуулсан UI бичвэр: Google Translate дахин орчуулахгүй
@@ -83,11 +134,17 @@ function ShortCard({
   source,
   onPlay,
   compact,
+  sizes,
+  eager,
   s,
 }: {
   video: Short;
   category: string;
   s: ShortsText;
+  // next/image-ийн sizes: картын өргөн (CSS px) дэлгэцийн өргөнөөр
+  sizes: string;
+  // Эхний дэлгэцэд харагдах карт: lazy биш, fetchPriority low (preload хийхгүй, LCP-тэй өрсөлдөхгүй)
+  eager?: boolean;
   // GA4-ийн source: 'home' (нүүр хуудас) эсвэл 'section_page' («Фото/видео түүх» хэсэг)
   source: 'home' | 'section_page';
   onPlay: () => void;
@@ -98,13 +155,16 @@ function ShortCard({
     <button
       type="button"
       onClick={onPlay}
+      onPointerEnter={warmPlayer}
+      onTouchStart={warmPlayer}
+      onFocus={warmPlayer}
       aria-label={s.play(video.title)}
       aria-haspopup="dialog"
       data-ga-event="shorts_play"
       data-ga-params={JSON.stringify({ video_id: video.id, video_title: video.title, category, source, language: video.lang || 'mn' })}
       className="group overflow-hidden relative w-full text-left rounded-2xl shadow-xs transition-all duration-300 aspect-[9/16] bg-neutral-900 hover:shadow-lg hover:scale-[1.03] focus-visible:shadow-lg focus-visible:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2"
     >
-      <ShortThumb id={video.id} />
+      <ShortThumb id={video.id} sizes={sizes} eager={eager} />
       <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t to-transparent from-black/80 via-black/10" />
       <span
         aria-hidden="true"
@@ -325,7 +385,8 @@ export function ShortsTabs({ categories: initial }: { categories: ShortsTopic[] 
   const [activeSlug, setActiveSlug] = useState<string | undefined>(undefined);
   const { index, setIndex, close } = usePlayer();
   const tabsRef = useRef<HTMLDivElement>(null);
-  const active = Math.max(0, categories.findIndex((c) => c.slug === activeSlug));
+  useYtimgPreconnect(tabsRef);
+  const active =Math.max(0, categories.findIndex((c) => c.slug === activeSlug));
   const category = categories[active];
   const cell = 'w-[40%] shrink-0 snap-start md:w-auto';
   const setActive = (i: number) => setActiveSlug(categories[i]?.slug);
@@ -401,7 +462,15 @@ export function ShortsTabs({ categories: initial }: { categories: ShortsTopic[] 
             <div className="flex overflow-x-auto gap-3 px-6 pt-1 pb-2 -mx-6 snap-x snap-mandatory no-scrollbar scroll-px-6 sm:px-10 sm:-mx-10 sm:scroll-px-10 md:grid md:grid-cols-[repeat(6,minmax(0,168px))] md:justify-between md:overflow-visible md:px-0 md:mx-0">
               {shown.map((v, j) => (
                 <div key={v.id} className={cell}>
-                  <ShortCard video={v} category={cat.slug} source="home" onPlay={() => setIndex(j)} compact s={s} />
+                  <ShortCard
+                    video={v}
+                    category={cat.slug}
+                    source="home"
+                    onPlay={() => setIndex(j)}
+                    compact
+                    sizes="(min-width: 768px) 168px, 40vw"
+                    s={s}
+                  />
                 </div>
               ))}
               {cat.videos.length > shown.length && (
@@ -438,7 +507,12 @@ function ShortsComingSoon({ s }: { s: ShortsText }) {
 
 // «Фото/видео түүх» хэсгийн тор: сэдвийн (эсвэл «Бүгд»-ийн) бүх бичлэг. Сум эдгээр бичлэг дотор.
 // category: сэдвийн slug, «Бүгд» дээр 'all' (GA4 shorts_play)
+// Эхний мөр (desktop 4, гар утас 2 карт) эхний дэлгэцийн доод хэсэгт харагддаг тул эхний 4 нь eager
+// (HTML задлагдангуут татна). Хэсгийн hero нь LCP тул preload хийхгүй, fetchPriority="low" (ShortThumb).
+// Зураг хуудасны эхэнд татагдах тул i.ytimg.com-д шууд preconnect (серверийн HTML-д).
+const GRID_EAGER = 4;
 function ShortsGrid({ videos, category, s }: { videos: Short[]; category: string; s: ShortsText }) {
+  preconnect(YTIMG);
   const { index, setIndex, close } = usePlayer();
   // Хэл солигдож жагсаалт өөрчлөгдвөл нээлттэй modal хаагдана
   useEffect(close, [videos, close]);
@@ -447,7 +521,15 @@ function ShortsGrid({ videos, category, s }: { videos: Short[]; category: string
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {videos.map((v, i) => (
           <li key={v.id}>
-            <ShortCard video={v} category={category} source="section_page" onPlay={() => setIndex(i)} s={s} />
+            <ShortCard
+              video={v}
+              category={category}
+              source="section_page"
+              onPlay={() => setIndex(i)}
+              sizes="(min-width: 1024px) 204px, (min-width: 768px) 30vw, 45vw"
+              eager={i < GRID_EAGER}
+              s={s}
+            />
           </li>
         ))}
       </ul>
