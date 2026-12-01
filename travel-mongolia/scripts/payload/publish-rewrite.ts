@@ -49,12 +49,31 @@ for (const e of entries) {
   }
   if (bad.length) { console.log(`${e.id}: mn ноорог файлаас зөрүүтэй (${bad.join(', ')}) — алгасав`); continue; }
   if (dry) { console.log(`${e.id}: нийтлэхэд бэлэн (dry)`); done++; continue; }
+  // Аль хэдийн нийтэлсэн бол зөвхөн сайтын кэшийг шинэчилнэ
+  if (args.includes('--revalidate-only')) { await revalidateLive(e.type, e.id, doc.slug); done++; continue; }
   // Ноорогийн mn талбаруудыг тодорхой дамжуулна (Payload нийтлэгдсэн хувилбар дээр суурилж ноорогийг алгасахаас сэргийлж)
   const data: Record<string, any> = { _status: 'published' };
   for (const f of e.fields) data[f.id] = doc[f.id];
   await payload.update({ collection: e.type as any, id: doc.id, locale: 'mn' as any, data, draft: false, publishSpecificLocale: 'mn', overrideAccess: true } as any);
   console.log(`${e.id}: mn нийтлэв`);
+  await revalidateLive(e.type, e.id, doc.slug);
   done++;
+}
+
+// Скрипт Next-ээс гадуур ажилладаг тул Payload-ийн hook кэшийг шинэчилж чадахгүй → production-ий webhook endpoint-ийг
+// (app/api/revalidate, Contentful webhook-тэй ижил хэлбэр) дуудна. --no-revalidate-оор алгасна.
+async function revalidateLive(contentType: string, id: string, slug?: string) {
+  if (args.includes('--no-revalidate')) return;
+  const secret = process.env.CONTENTFUL_REVALIDATE_SECRET;
+  if (!secret) return console.log(`  ${id}: CONTENTFUL_REVALIDATE_SECRET алга — сайтын кэш шинэчлэгдээгүй`);
+  const site = process.env.REVALIDATE_SITE_URL || 'https://www.travelhubmongolia.com';
+  const res = await fetch(`${site}/api/revalidate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-revalidate-secret': secret },
+    body: JSON.stringify({ sys: { type: 'Entry', id, contentType: { sys: { id: contentType } } }, fields: slug ? { slug: { mn: slug } } : {} }),
+  });
+  const j: any = await res.json().catch(() => ({}));
+  console.log(`  ${id}: revalidate ${res.status} ${(j.revalidated || []).join(' ')}`);
 }
 console.log(`${done} хуудас${dry ? ' (dry run)' : ' нийтлэгдлээ (mn)'}`);
 process.exit(0);
