@@ -13,7 +13,7 @@ import { uiTextAttrs, useNativeLang, useUiMode, type UiMode } from '@/components
 // JS ачаалагдах хүртэл зайтай нь нууна (анивчилтгүй). key={mode}: Google <font>-оор сольсон node-ийг React
 // patch хийхгүй, элементийг шинээр үүсгэнэ.
 
-type Tag = 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'li' | 'strong';
+type Tag = 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'li' | 'strong' | 'dt' | 'dd';
 
 export function Ui({
   k,

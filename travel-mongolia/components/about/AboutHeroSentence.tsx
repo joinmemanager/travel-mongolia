@@ -2,12 +2,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Ui } from '@/components/i18n/Ui';
+
 // /about-us-ийн hero өгүүлбэр. Тодруулсан үг бүр дээр хулганаар заахад (утсанд дарахад) жижиг цагаан tooltip.
 // Tooltip нь absolute тул байрлал хөдлөхгүй (CLS 0). Тоонууд сайтын өгөгдлөөс (app/about-us/page.tsx).
 
 interface Term {
   text: string;
-  tip: string;
+  tip: React.ReactNode;
   // Tooltip-ийг Google Translate орчуулахгүй (хэлний нэрс)
   tipNoTranslate?: boolean;
 }
@@ -62,7 +64,17 @@ export default function AboutHeroSentence({
   }, [open]);
 
   const terms: Term[] = [
-    { text: `${provinces} аймгийн`, tip: soums ? `${soums} сумын баталгаатай мэдээлэл` : 'Сумдын баталгаатай мэдээлэл' },
+    {
+      text: `${provinces} аймгийн`,
+      // «сум»-ыг толиос (Google «arrow» гэж орчуулдаг), тоо notranslate
+      tip: soums ? (
+        <>
+          <span translate="no" className="notranslate">{soums}</span> <Ui k="about.soumsVerified" />
+        </>
+      ) : (
+        <Ui k="about.soumsVerifiedAll" />
+      ),
+    },
     { text: 'байгаль', tip: 'Хамгаалалттай газар, амьтан, ургамал' },
     { text: 'өв соёл', tip: 'Түүх, домог, аман түүх' },
     { text: 'нутгийн иргэдийн', tip: 'Малчин өрх, гар урчууд' },

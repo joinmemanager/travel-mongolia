@@ -84,6 +84,28 @@ const STRINGS = {
   },
   'footer.rights': { mn: 'Бүх эрх хуулиар хамгаалагдсан.', en: 'All rights reserved.' },
 
+  // ---- Footer-ийн дээрх статистик (components/SiteStats.tsx; түлхүүр = `stats.<StatItem.key>`) ----
+  // «Сум»-ыг Google «arrow/стрелка/箭» гэж орчуулдаг тул бусад хэлэнд англи эх (soum, docs glossary)
+  'stats.aria': { mn: 'Сайтын статистик', en: 'Site statistics', 'zh-CN': '网站统计', ru: 'Статистика сайта', ko: '사이트 통계', ja: 'サイト統計' },
+  'stats.provinces': { mn: 'Аймаг', en: 'Provinces', 'zh-CN': '省份', ru: 'Аймаки', ko: '아이막', ja: 'アイマグ' },
+  'stats.soums': { mn: 'Сум', en: 'Soums', 'zh-CN': '苏木', ru: 'Сомоны', ko: '솜', ja: 'ソム' },
+  'stats.pages': { mn: 'Хуудас', en: 'Pages', 'zh-CN': '页面', ru: 'Страницы', ko: '페이지', ja: 'ページ' },
+  'stats.images': { mn: 'Зураг', en: 'Photos', 'zh-CN': '图片', ru: 'Фото', ko: '사진', ja: '写真' },
+  'stats.languages': { mn: 'Хэл', en: 'Languages', 'zh-CN': '语言', ru: 'Языки', ko: '언어', ja: '言語' },
+  'stats.total': { mn: 'Нийт зочин', en: 'Total visitors', 'zh-CN': '访客总数', ru: 'Всего посетителей', ko: '총 방문자', ja: '総訪問者数' },
+  'stats.yesterday': { mn: 'Өчигдөр', en: 'Yesterday', 'zh-CN': '昨天', ru: 'Вчера', ko: '어제', ja: '昨日' },
+  'stats.week': { mn: 'Өнгөрсөн 7 хоногт', en: 'Past 7 days', 'zh-CN': '过去7天', ru: 'За 7 дней', ko: '최근 7일', ja: '過去7日間' },
+  'stats.month': { mn: 'Өнгөрсөн сард', en: 'Past month', 'zh-CN': '过去一个月', ru: 'За месяц', ko: '지난달', ja: '過去1か月' },
+
+  // ---- Сум (аймгийн хуудас, газар/үйлчилгээний карт). Google «сум»-ыг «arrow» гэж орчуулдаг ----
+  'soum.unit': { mn: 'сум', en: 'soum', 'zh-CN': '苏木', ru: 'сомон', ko: '솜', ja: 'ソム' },
+  'soum.plural': { mn: 'сумд', en: 'soums', 'zh-CN': '苏木', ru: 'сомоны', ko: '솜', ja: 'ソム' },
+  'soum.count': { mn: 'Сумын тоо', en: 'Soums', 'zh-CN': '苏木数', ru: 'Сомонов', ko: '솜 수', ja: 'ソム数' },
+  // /about-us hero-гийн tooltip: «330 сумын баталгаатай мэдээлэл» (тоо нь тусдаа, notranslate)
+  'about.soumsVerified': { mn: 'сумын баталгаатай мэдээлэл', en: 'soums with verified information' },
+  'about.soumsVerifiedAll': { mn: 'Сумдын баталгаатай мэдээлэл', en: 'Verified information on soums' },
+  'soum.orDistrict': { mn: 'Сум, дүүрэг', en: 'Soum / district', 'zh-CN': '苏木/区', ru: 'Сомон / район', ko: '솜 / 구', ja: 'ソム／区' },
+
   // ---- Хэсгийн layout (components/section/*) ----
   'section.topics': { mn: 'Сэдвийн жагсаалт', en: 'Topics' },
   'section.all': { mn: 'Бүгд', en: 'All' },

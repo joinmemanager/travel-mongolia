@@ -3,7 +3,7 @@ import React from 'react';
 import { DARK_GREEN_BG, GOLD_TEXT, MUTED_ON_DARK } from '@/components/design/tokens';
 
 export interface FactItem {
-  label: string;
+  label: React.ReactNode;
   value: string;
   unit?: string;
 }
@@ -19,8 +19,8 @@ export default function ProvinceFactsBand({ items, note, action }: { items: Fact
     <section aria-label="Аймгийн үндсэн үзүүлэлтүүд" className={`${DARK_GREEN_BG} text-white`}>
       <div className="px-6 py-8 mx-auto max-w-7xl sm:px-10">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 sm:gap-x-8 xl:grid-flow-col xl:grid-cols-none xl:auto-cols-auto xl:justify-between xl:gap-x-6">
-          {items.map((x) => (
-            <div key={x.label} className="min-w-0 xl:border-l xl:border-white/10 xl:pl-6 xl:first:border-l-0 xl:first:pl-0">
+          {items.map((x, i) => (
+            <div key={i} className="min-w-0 xl:border-l xl:border-white/10 xl:pl-6 xl:first:border-l-0 xl:first:pl-0">
               <dt className={`text-xs font-semibold tracking-wider uppercase ${MUTED_ON_DARK}`}>{x.label}</dt>
               <dd className={`mt-1 text-xl font-black tabular-nums leading-tight [overflow-wrap:anywhere] sm:text-2xl xl:text-3xl ${GOLD_TEXT}`}>
                 {x.value}

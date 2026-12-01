@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import React from 'react';
 
+import { Ui } from '@/components/i18n/Ui';
 import { CATEGORY_INFO, provinceAnchor, type PlaceSummary } from '@/lib/tourismPlaces';
 
 // Газрын товч мэдээлэл: ангилал (жагсаалт руу холбоостой), харьяалах аймаг (аймгийн хуудас руу), сум
@@ -39,7 +40,7 @@ export default function PlaceFacts({ place }: { place: PlaceSummary }) {
         )}
         {place.soum && (
           <div>
-            <dt className="text-xs font-bold tracking-wider uppercase text-neutral-500">Сум, дүүрэг</dt>
+            <Ui k="soum.orDistrict" as="dt" className="text-xs font-bold tracking-wider uppercase text-neutral-500" />
             <dd className="text-neutral-800">{place.soum}</dd>
           </div>
         )}

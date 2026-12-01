@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Ui } from '@/components/i18n/Ui';
 import RichText from '@/components/RichText';
 import { IMAGES } from '@/lib/images';
 import {
@@ -57,7 +58,21 @@ export default function ProfileTemplate({
         <FactsCard
           facts={[
             { label: 'Төрөл', value: typeLabel },
-            { label: 'Хаана', value: [p.province, p.soum && `${p.soum} сум`].filter(Boolean).join(', ') },
+            {
+              label: 'Хаана',
+              // «сум» толиос (Google «arrow» гэж орчуулдаг)
+              value: (p.province || p.soum) && (
+                <>
+                  {p.province}
+                  {p.province && p.soum && ', '}
+                  {p.soum && (
+                    <>
+                      {p.soum} <Ui k="soum.unit" />
+                    </>
+                  )}
+                </>
+              ),
+            },
             { label: 'Байршил', value: p.locationText },
             { label: 'Үнэ', value: p.priceFrom ? `${p.priceFrom}-аас` : '' },
             { label: 'Утас', value: p.phones.join(', ') },
