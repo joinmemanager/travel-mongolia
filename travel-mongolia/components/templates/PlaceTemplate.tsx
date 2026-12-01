@@ -17,6 +17,7 @@ import ImageHero from './ImageHero';
 export default function PlaceTemplate({
   image,
   title,
+  titleNode,
   subtitle,
   back,
   jsonLd,
@@ -30,10 +31,12 @@ export default function PlaceTemplate({
   badge,
   children,
 }: {
-  image: { src: string; alt: string; credit?: ImageCredit };
+  image: { src: string; alt: string; credit?: ImageCredit; altNoTranslate?: boolean };
   // Гарчгийн дээрх жижиг тэмдэг (сумын сүлд г.м., components/templates/ImageHero)
   badge?: React.ReactNode;
   title: string;
+  // Гарчгийн харагдах хувилбар (жишээ нь <SoumName>, «сум» толиос); байхгүй бол title
+  titleNode?: React.ReactNode;
   subtitle?: string;
   back: { href: string; label: string };
   // Google-д зориулсан бүтэцтэй өгөгдөл (schema.org)
@@ -62,7 +65,7 @@ export default function PlaceTemplate({
 
       <ImageHero
         image={image}
-        title={title}
+        title={titleNode ?? title}
         intro={subtitle}
         badge={badge}
         topLeft={

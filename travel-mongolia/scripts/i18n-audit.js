@@ -11,6 +11,8 @@
 // Ажиллуулах (travel-mongolia/-аас; `next start` ажиллаж байх ёстой):
 //   node scripts/i18n-audit.js --base http://localhost:3123 --out audit.json
 //     [--langs en,zh-CN,ru,ko,ja] [--widths 1440,375] [--pages /,/about-us] [--edge <msedge.exe>]
+//     [--banned 'arrow|стрелк|箭']  — орчуулсан хуудасны харагдах текст (innerText) болон title/aria-label/alt-д
+//       энэ regex (i) таарсан мөрүүд үр дүнгийн `banned`-д орно, stderr-т хэвлэнэ (2026-12-01: «сум» → «arrow»)
 //   node scripts/i18n-audit.js --report before.json after.json > ../docs/plan/i18n-audit.md
 //
 // Анхдагчаар хэлүүдийг ДАРААЛУУЛЖ шалгана (--concurrency 1): 5 хөтөч зэрэг ажиллахад Google Translate хүсэлтийг
@@ -161,7 +163,7 @@ async function openBrowser(edgePath, port) {
 
 // ---------- Нэг хуудас ----------
 
-async function auditPage(b, base, lang, width, page) {
+async function auditPage(b, base, lang, width, page, opts = {}) {
   const host = new URL(base).hostname;
   b.errors.length = 0;
   b.net.reqs.clear();
@@ -270,9 +272,32 @@ async function auditPage(b, base, lang, width, page) {
     await sleep(400);
   }
 
+  // 5. Хориотой үг (--banned): хуудсыг дахин дуустал гүйлгэж (Google харагдах хэсгийг л орчуулдаг) бүх текстээс
+  let banned;
+  if (opts.banned) {
+    await b.evalJs(`(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.7)) {
+        scrollTo(0, y); await new Promise((r) => setTimeout(r, 300));
+      }
+    })()`);
+    await sleep(2500);
+    banned = await b.evalJs(`(() => {
+      const re = new RegExp(${JSON.stringify(opts.banned)}, 'i');
+      const out = new Set();
+      for (const line of document.body.innerText.split(/\\n+/)) if (re.test(line)) out.add(line.trim().slice(0, 160));
+      for (const el of document.querySelectorAll('[title],[aria-label],[alt]'))
+        for (const a of ['title', 'aria-label', 'alt']) {
+          const v = el.getAttribute(a);
+          if (v && re.test(v)) out.add('@' + a + ': ' + v.slice(0, 160));
+        }
+      if (re.test(document.title)) out.add('<title>: ' + document.title);
+      return [...out];
+    })()`);
+  }
+
   // translated: Google <html class="translated-ltr"> тавьсан эсэх; gt: орчуулгын хүсэлтийн тоо, алдаатай нь
   const translated = await b.evalJs(`document.documentElement.classList.contains("translated-ltr")`);
-  return { items: [...found.values()], errors: [...new Set(b.errors)].slice(0, 5), translated, gt: { total: b.net.total, failed: b.net.failed.slice(0, 10) } };
+  return { items: [...found.values()], banned, errors: [...new Set(b.errors)].slice(0, 5), translated, gt: { total: b.net.total, failed: b.net.failed.slice(0, 10) } };
 }
 
 async function runLang(lang, opts, idx) {
@@ -307,18 +332,18 @@ async function runLang(lang, opts, idx) {
       const t0 = Date.now();
       let r;
       try {
-        r = await auditPage(b, opts.base, lang, width, page);
+        r = await auditPage(b, opts.base, lang, width, page, opts);
         if (r.gt.failed.length || !r.translated) {
           const first = r;
           await sleep(5000);
-          r = await auditPage(b, opts.base, lang, width, page);
+          r = await auditPage(b, opts.base, lang, width, page, opts);
           r.retried = { items: first.items.length, gt: first.gt, translated: first.translated };
         }
       } catch (e) {
         r = { items: [], errors: ['AUDIT ' + e.message] };
       }
       results.push({ lang, width, page, ...r });
-      console.error(`[${lang}] ${width}px ${page}: ${r.items.length} (${Math.round((Date.now() - t0) / 1000)}s)`);
+      console.error(`[${lang}] ${width}px ${page}: ${r.items.length} (${Math.round((Date.now() - t0) / 1000)}s)${r.banned ? ` banned=${r.banned.length}${r.banned.length ? ' ' + JSON.stringify(r.banned) : ''}` : ''}`);
     }
   }
   b.close();
@@ -421,6 +446,7 @@ async function main() {
     widths: arg('widths', '1440,375').split(',').map(Number),
     pages: arg('pages', DEFAULT_PAGES.join(',')).split(','),
     shortsFrom: arg('shorts-from', ''),
+    banned: arg('banned', ''),
     concurrency: Number(arg('concurrency', '1')),
   };
   const out = arg('out', 'i18n-audit.json');

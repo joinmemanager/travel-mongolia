@@ -5,6 +5,8 @@ import { liveHref } from '@/lib/navigation';
 
 export interface LinkCardItem {
   label: string;
+  // Харагдах хувилбар (жишээ нь <SoumName>); JSON-LD-д label
+  node?: React.ReactNode;
   href: string;
   desc?: string;
 }
@@ -37,7 +39,7 @@ export default function LinkCard({
               className="group flex gap-3 justify-between items-center p-4 h-full text-sm font-semibold text-neutral-800 rounded-2xl border transition-colors bg-[#fcfbf9] border-neutral-200 hover:border-[#15803d] hover:text-[#15803d]"
             >
               <span>
-                {link.label}
+                {link.node ?? link.label}
                 {link.desc && (
                   <span className="block mt-0.5 text-xs font-normal text-neutral-500">{link.desc}</span>
                 )}

@@ -27,9 +27,10 @@ export default function ImageHero({
   badge,
 }: {
   // credit: Contentful asset-ийн зохиогч (lib/imageCredit.ts), зургийн баруун доод буланд
-  image: { src: string; alt: string; credit?: ImageCredit };
+  // altNoTranslate: alt-ийг Google орчуулахгүй (жишээ нь «Цэнхэр сум» → «Blue arrow» болдог сумын нэр)
+  image: { src: string; alt: string; credit?: ImageCredit; altNoTranslate?: boolean };
   kicker?: string;
-  title: string;
+  title: React.ReactNode;
   intro?: React.ReactNode;
   // Зургийн зүүн дээд буланд (буцах холбоос г.м.)
   topLeft?: React.ReactNode;
@@ -52,6 +53,7 @@ export default function ImageHero({
         <Image
           src={image.src}
           alt={image.alt}
+          translate={image.altNoTranslate ? 'no' : undefined}
           fill
           priority
           loader={isCdnImage(image.src) ? cdnLoader : undefined}
