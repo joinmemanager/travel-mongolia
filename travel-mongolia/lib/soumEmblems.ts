@@ -14,3 +14,15 @@ export const SOUM_EMBLEMS: Readonly<Record<string, { assetId: string; url: strin
   'tic-c13-322': { assetId: 'tic-img-36b834c7bd44d1ec', url: 'https://images.ctfassets.net/2s0ipkw96zqi/tic-img-36b834c7bd44d1ec/66ce082d1f6d01d78931a68c2855d072/tic-img-36b834c7bd44d1ec.jpg' }, // Баруунбүрэн сум
   'tic-c13-323': { assetId: 'tic-img-a7f9d5dada55c408', url: 'https://images.ctfassets.net/2s0ipkw96zqi/tic-img-a7f9d5dada55c408/bcbe0faee8816da1003b52616ec0357a/tic-img-a7f9d5dada55c408.jpg' }, // Баянгол сум
 };
+
+// Сүлдний URL. CMS_SOURCE=payload үед Payload-ийн R2 хуулбар (scripts/payload/import.ts-ийн файлын нэр
+// `<assetId>-<эх файлын нэр>`, prefix media; 2026-11-24-нд Neon дээр 12/12 шалгав): Contentful-ийг хаасны
+// дараа ч ажиллана. Бусад горимд (contentful, snapshot) Contentful-ийн URL хэвээр.
+export function soumEmblemUrl(soumId: string): string | undefined {
+  const e = SOUM_EMBLEMS[soumId];
+  if (!e) return undefined;
+  const media = (process.env.MEDIA_URL || process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+  if (process.env.CMS_SOURCE !== 'payload' || !media) return e.url;
+  const fileName = e.url.split('/').pop() || '';
+  return `${media}/media/${`${e.assetId}-${fileName}`.replace(/[^\w.\-]+/g, '_')}`;
+}

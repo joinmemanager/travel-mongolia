@@ -2,14 +2,14 @@
 // Текстийг эзэмшигчийн өгсөн хувилбараар үг үсгийг өөрчлөхгүй оруулсан (2026-11-25). Утасны дугаар оруулахгүй.
 //
 // Хэл: mn үед mn талбарууд гарна. Бусад хэлэнд (googtrans cookie) en талбарууд: нэр латинаар, en үед Google
-// орчуулахгүй, zh/ru/ko/ja үед lang="en"-ээр англиас орчуулна (components/about/teamLang.tsx). Payload-ийн
-// шилжилтэд localized талбарын en утга болно.
+// орчуулахгүй, zh/ru/ko/ja үед lang="en"-ээр англиас орчуулна (components/about/teamLang.tsx). Payload-д
+// name/role/bio нь localized талбар (mn, en locale).
 //
 // Зураг: public/images/team/<нэр>.jpg (1:1 тайрсан). Файл байхгүй/ачаалагдахгүй бол нэрийн эхний үсэг гарна
 // (components/about/TeamGrid.tsx).
 //
-// 12-р сард Payload-ийн `team` collection руу шилжинэ (docs/plan/payload-report.md, feat/payload). Хуудас зөвхөн
-// getTeam()-ээр уншдаг тул шилжихэд энэ функцийг Payload-ийн хүсэлтээр солиход л хангалттай.
+// Payload: CMS_SOURCE=payload үед lib/team.ts нь `team` collection-оос (payload/collections.ts) уншина, нийтлэгдсэн
+// хүн байхгүй/алдаатай бол энэ өгөгдөл. Collection руу scripts/payload/seed-team.ts-ээр оруулна (id = slug).
 
 export type TeamGroup = 'executive' | 'creative';
 

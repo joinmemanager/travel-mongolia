@@ -1,11 +1,28 @@
+// Payload CMS (feat/payload): admin /admin, REST /api/<collection> (app/(payload)). withPayload нь Payload-ийн
+// серверийн package-уудыг bundle-ээс гаргах г.м. тохиргоог нэмнэ.
+const { withPayload } = require('@payloadcms/next/withPayload');
+
+// R2-ийн public домэйн (Payload-ийн зураг, payload.config.ts). Тохируулаагүй бол нэмэхгүй.
+const r2Host = (() => {
+  try {
+    return process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : null;
+  } catch {
+    return null;
+  }
+})();
+
 const provinceAliases = require('./lib/provinceAliases.json');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Локал тулгалтад хоёр dev server зэрэг ажиллуулахад (scripts/payload/compare-urls.mjs). Анхдагч .next хэвээр.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // Vercel-ийн орчныг (production / preview) client компонентод ч хүргэнэ.
   // lib/navigation.ts-ийн isPreviewEnv() үүгээр draft/planned хуудас руу заасан холбоосыг нууна.
   env: {
     SITE_ENV: process.env.VERCEL_ENV || 'development',
+    // Payload-ийн зургийн R2 public домэйн (lib/imageUrl.ts cdnImage), client компонентод ч хэрэгтэй
+    MEDIA_URL: process.env.R2_PUBLIC_URL || '',
   },
   // ia-plan.md 5в: хуучин "Түүхүүд", "Фото/видео түүх" хаягууд Түүх & өв hub руу (lib/navigation.ts REDIRECTED_PATHS)
   async redirects() {
@@ -36,6 +53,15 @@ const nextConfig = {
         source: '/hero/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
+      // Payload admin: индексжүүлэхгүй, өөр сайтад iframe-ээр оруулахгүй (clickjacking), referrer-т зам гаргахгүй
+      ...['/admin', '/admin/:path*'].map((source) => ({
+        source,
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+        ],
+      })),
     ];
   },
   typescript: {
@@ -58,8 +84,9 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'd1f6qhhrbg3j8a.cloudfront.net', // joinme.mn-ийн байгууллагын зураг (localProvider.externalImages)
       },
+      ...(r2Host ? [{ protocol: 'https', hostname: r2Host }] : []),
     ],
   },
 };
 
-module.exports = nextConfig;
+module.exports = withPayload(nextConfig, { devBundleServerPackages: false });
