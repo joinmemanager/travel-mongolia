@@ -134,6 +134,9 @@ R2-ийн CORS-д сайтын домэйнээс `PUT` зөвшөөрөх (admi
 
 _Шинэчилсэн: 11/30 (§17-ийн бэлтгэлийн дараа). «Та» = эзэмшигч, «Claude» = Claude Code (энэ worktree-д)._
 
+> **12/1: 1–9-р алхам хийгдсэн (§18).** Буцаах цэгийн Neon branch: `before-cutover-2026-12-01` (12/8 хүртэл).
+> 4-р алхамд бүтэн экспортын оронд `export-delta.js` (4 хүсэлт) ашигласан. Дараагийнх нь: preview шалгалт → 10–14.
+
 **Одоогийн нөхцөл (11/30):**
 - Vercel **Production** env бэлэн: `DATABASE_URI` (Neon), `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL`, шинэ `PAYLOAD_SECRET` (Preview-ийнхээс өөр). **`CMS_SOURCE` Production-д
@@ -543,3 +546,48 @@ children, Footer-ийг ороосон (GA4 мөрөнд хүрээгүй). Navb
   `https://www.travelhubmongolia.com/` руу шилжсэн. Серверийн хариу 200, redirect-гүй, кодонд ийм шилжүүлэлт олдсонгүй;
   дараагийн 3 ажиллуулалтад давтагдаагүй. Preview дээр `/en/...` хуудсыг googtrans cookie-той нэг нээж үзнэ үү.
 - Локалд `YOUTUBE_API_KEY` байхгүй: нүүрний бичлэг нуугдсан, `/videos` хоосон — preview дээр шалгана.
+
+## 18. 12/1: шилжилтийн өдөр — merge, Neon-ий эцсийн импорт, team seed, локал шалгалт
+
+**Merge:** `origin/main` (`28c281c`, `perf/shorts-load`: shorts-ийн нүүр зураг `next/image` + YouTube CDN-ийн WebP,
+preconnect) → `feat/payload`, conflict 0 (3 файл). Shorts нь өөрийн `loader` ашигладаг тул `remotePatterns`-д нэмэх зүйлгүй.
+
+**Migration (Neon):** `migrate:status` — 6/6 «Yes» (`team`, `team_v2` нь 559a489-ийн preview build-ээр аль хэдийн орсон).
+Хүлээгдэж буй migration байхгүй тул Neon-д юу ч ажиллуулаагүй. Migration-уудын аль нь ч `media`-д хүрдэггүй (`prefix`,
+`_objectkey` хэвээр).
+
+**Эцсийн экспорт:** `export-delta.js` (11/16-ны экспорт дээр, **4 GET хүсэлт**) → `backups/contentful-export-2026-12-01`:
+өөрчлөгдсөн entry 10 (Өмнөговь аймаг + 9 сум — 9 сүлдтэй сумын mn ноорог Contentful-д нийтлэгдсэн), шинэ entry 0,
+зураг 0. Delta нь Contentful-д **устгасан** entry-г илрүүлдэггүй (11/16-аас хойш устгасан бол Payload-д үлдэнэ).
+
+**Олдсон эрсдэл ба засвар (`import.ts`):** Payload нийтлэхдээ сүүлийн (ноорог) хувилбар дээр суурилж **бүх locale**-ийг
+нийтэлдэг. `existing()` сүүлийн хувилбарын `_status`-ийг уншдаг тул en ноорогтой 891 doc «draft» гэж харагдаж
+алгасагдахгүй, дахин нийтлэгдэнэ → **шалгаагүй en орчуулга сайтад гарах байсан.** Локал DB-д давтаж баталгаажуулав
+(одоогийн аргаар en ноорог нийтлэгдэв; `publishSpecificLocale: 'mn'`-ээр en ноорог хэвээр). Засвар: Payload-д сүүлийн
+хувилбар нь ноорог бол `publishSpecificLocale`-оор зөвхөн тухайн locale-ийг нийтэлнэ.
+Анхаар: ийм doc-ууд сүүлийн хувилбар нь ноорог хэвээр тул импортыг дахин ажиллуулбал дахин бичигдэнэ (үр дүн ижил, ≈40 мин).
+
+**Импорт (Neon, `--only entries`):** бичсэн 892 (destination 4, province 1, heritagePlace 329, soum 235, place 323),
+алгассан 2,646, **failed 0, warning 0**. Хамгаалалтын snapshot (`backups/neon-snapshot-2026-12-01-{before,after-import}.json`,
+doc бүрийн mn/en агуулгын hash, зөвхөн унших холболт):
+
+| | Өмнө | Дараа |
+|---|---|---|
+| en ноорог | 893 | **893**, агуулга өөрчлөгдсөн 0, алдагдсан 0 |
+| en нийтэлсэн (history 13) | 13 | 13, өөрчлөлт 0 |
+| mn нийтэлсэн өөрчлөгдсөн | — | **10** (яг delta-ийн 10) |
+| Бусад doc-ийн mn ноорог / `_status` | — | өөрчлөлт 0 / 0 |
+
+**Team (Neon + R2):** `seed-team.ts --remote` — шинэ 10 (executive 6, creative 4), en дутуу 0, зураггүй 0. Зургийн нэр
+`team-<нэр>-1.jpg` болсон (Payload нэр давхцахаас сэргийлсэн; локал `.payload-media/`-д 11/30-ны ижил нэртэй файл), R2-д
+10/10 HTTP 200. Seed-ийн хайлтыг `-N` залгаастай нэрийг ч олдог болгож засав — дахин ажиллуулахад зураг давхардахгүй
+(`--dry`: зураг upload 0, team «шинэчлэх» 10).
+
+**Шалгалт:**
+
+| | Үр дүн |
+|---|---|
+| `verify.ts` (12/1-ний экспорт) | 3,738 хувилбар **бүгд ижил, зөрүү 0**; зураг 2,361 → 2,371 (+10 team) ([payload-verify.md](payload-verify.md)) |
+| `next build` (`CMS_SOURCE=payload`, Neon) | ✅ 118/118, pool алдаа 0. 31 хуудас эхний оролдлогоор 60 сек хэтэрч, 2 дахь оролдлогоор бүгд амжсан (локалаас Neon хүртэлх хоцрогдол; 11/30-нд локал Postgres-ээр 0) — **preview build-ийн логт харах** |
+| `next start` | `/`, `/about-us`, `/province/umnugov`, `/province/khentii/dadal`, `/province/umnugov/khanbogd`, `/videos`: 200, H1 1, ctfassets 0; GA4 script 1, verification meta 1; `/about-us` 2 бүлэг, 10 хүн, 10 зураг Payload-аас; `/api/team` 10; `/admin/login` 200; `/province/umnugovi` 308; sitemap 2,388 `<loc>` |
+| `/en/...` | Neon-д en нийтэлсэн нь зөвхөн түүхийн 13 нийтлэл, `[lang]` route зөвхөн `province`-д → `/en/province/...` бүгд 404 (хүлээгдэж буй). Англи хуудас en орчуулга admin-д нийтлэгдсэний дараа гарна |

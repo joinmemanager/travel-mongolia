@@ -53,8 +53,12 @@ async function photoId(m: (typeof TEAM)[number]): Promise<number | string | unde
   }
   const filename = `team-${path.basename(src)}`;
   const size = fs.statSync(src).size;
-  const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0, overrideAccess: true });
-  const prev: any = found.docs[0];
+  // Payload нэр давхцвал «team-x-1.jpg» болгодог (12/1-нд Neon-д ингэж орсон) → тэр хувилбарыг ч олно
+  const stem = filename.replace(/\.[^.]+$/, '');
+  const ext = filename.slice(stem.length);
+  const found = await payload.find({ collection: 'media', where: { filename: { like: stem } }, limit: 50, depth: 0, overrideAccess: true, sort: 'id' });
+  const re = new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(-\\d+)?${ext.replace('.', '\\.')}$`);
+  const prev: any = found.docs.find((d: any) => re.test(d.filename));
   if (prev && Number(prev.filesize) === size) return prev.id;
   if (dry) {
     console.log(`  зураг: ${filename} ${prev ? 'солих' : 'шинээр upload'}`);

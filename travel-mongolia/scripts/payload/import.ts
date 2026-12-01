@@ -223,14 +223,18 @@ function dataFor(collection: string, entry: any, locale: string, sys: any) {
   return data;
 }
 
-async function write(collection: string, id: any, entry: any, sys: any, draft: boolean) {
+// keepDrafts: Payload-д нийтлээгүй ноорог (жишээ нь admin-д оруулсан en орчуулга) байгаа doc. Ердийн нийтлэлт нь
+// сүүлийн (ноорог) хувилбар дээр суурилж БҮХ locale-ийг нийтэлдэг тул en ноорог сайтад гарна (12/1-нд локалд
+// туршиж баталгаажуулсан). publishSpecificLocale нь зөвхөн тухайн locale-ийг нийтэлж, бусдын ноорогийг хэвээр үлдээнэ.
+async function write(collection: string, id: any, entry: any, sys: any, draft: boolean, keepDrafts = false) {
   // Drafts идэвхтэй collection-д нийтлэхийн тулд _status: 'published' заавал (draft: false дангаараа нийтэлдэггүй)
+  const only = (locale: string) => (!draft && keepDrafts ? { publishSpecificLocale: locale } : {});
   const mnData = { ...dataFor(collection, entry, 'mn', sys), _status: draft ? 'draft' : 'published' };
-  await payload.update({ collection: collection as any, id, locale: 'mn', data: mnData, draft, overrideAccess: true, context: ctx() });
+  await payload.update({ collection: collection as any, id, locale: 'mn', data: mnData, draft, overrideAccess: true, context: ctx(), ...only('mn') } as any);
   const hasEn = Object.values<any>(entry.fields).some((v) => v && typeof v === 'object' && 'en' in v);
   if (hasEn) {
     const enData = { ...dataFor(collection, entry, 'en', sys), _status: draft ? 'draft' : 'published' };
-    await payload.update({ collection: collection as any, id, locale: 'en', data: enData, draft, overrideAccess: true, context: ctx() });
+    await payload.update({ collection: collection as any, id, locale: 'en', data: enData, draft, overrideAccess: true, context: ctx(), ...only('en') } as any);
   }
 }
 
@@ -280,7 +284,7 @@ async function importEntries() {
       } else {
         const pub = ex.publishedEntryById.get(e.sys.id);
         if (!pub) throw new Error('CDA экспортод нийтлэгдсэн хувилбар алга');
-        await write(t, target.id, pub, { ...e.sys, version: e.sys.version }, false);
+        await write(t, target.id, pub, { ...e.sys, version: e.sys.version }, false, prev?._status === 'draft');
         if (status === 'changed') await write(t, target.id, e, e.sys, true);
       }
       st[status]++;
