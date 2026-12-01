@@ -592,3 +592,18 @@ doc бүрийн mn/en агуулгын hash, зөвхөн унших холбо
 | `next build` (`CMS_SOURCE=payload`, Neon) | ✅ 118/118, pool алдаа 0. 31 хуудас эхний оролдлогоор 60 сек хэтэрч, 2 дахь оролдлогоор бүгд амжсан (локалаас Neon хүртэлх хоцрогдол; 11/30-нд локал Postgres-ээр 0) — **preview build-ийн логт харах** |
 | `next start` | `/`, `/about-us`, `/province/umnugov`, `/province/khentii/dadal`, `/province/umnugov/khanbogd`, `/videos`: 200, H1 1, ctfassets 0; GA4 script 1, verification meta 1; `/about-us` 2 бүлэг, 10 хүн, 10 зураг Payload-аас; `/api/team` 10; `/admin/login` 200; `/province/umnugovi` 308; sitemap 2,388 `<loc>` |
 | `/en/...` | Neon-д en нийтэлсэн нь зөвхөн түүхийн 13 нийтлэл, `[lang]` route зөвхөн `province`-д → `/en/province/...` бүгд 404 (хүлээгдэж буй). Англи хуудас en орчуулга admin-д нийтлэгдсэний дараа гарна |
+
+**Production (12/1, `bcf7a2f`):** `main` = `staging` = `bcf7a2f`, commit status «Vercel» (travel-mongolia-ilas) `success`,
+production deploy 1. `CMS_SOURCE=payload` Production-д эзэмшигч нэмсэн.
+
+| Шалгалт | Үр дүн |
+|---|---|
+| 13 гол хаяг (`/`, `/about-us`, 2 аймаг, 2 сум, `/destination/heritage`, `/about/history`, `/things-to-do/museums`, `/plan/accommodation`, `/videos`, `/stories`, `/local`) | бүгд 200, H1 1, canonical зөв, ctfassets 0; gtag (G-PBZBEDW93X) 1, verification meta 1 |
+| Зураг | хуудсуудад R2-ийн давтагдаагүй 663 URL, дээж 60/60 → 200; sitemap-д ctfassets 0 |
+| `/about-us` | «Гүйцэтгэх баг», «Уран бүтээлчдийн баг», 10 хүн, 10 зураг R2 (шууд ба `/_next/image` 200); `/api/team` 10 |
+| Redirect / sitemap | `/province/umnugovi` 308 → `/province/umnugov`; `sitemap.xml` 200, 2,379 `<loc>` (локал `next start` 2,388 нь preview горимын ноорог хуудсуудтай) |
+| Shorts / бичлэг | нүүрэнд `i.ytimg.com` 378, `/videos` 43, noindex 0 |
+| Admin | `/admin/login` 200, `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: SAMEORIGIN`; `/api/users` нэвтрээгүй 403; `/api/users/init` `initialized: true` |
+| `/en/province/khentii/dadal` | 404 (en нийтлээгүй — хүлээгдэж буй) |
+
+Үлдсэн (эзэмшигч): хөтчөөр EN/RU хэл солих, admin-д тестийн засвар → нийтлэх → хуудас шинэчлэгдэх (§6, 13), freeze цуцлах (14).
