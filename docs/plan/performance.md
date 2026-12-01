@@ -39,6 +39,23 @@
 
 About 9 хуудас ба `/inspiration/magazine`-ийн 20 `<img>`-д `loading="lazy" decoding="async"` нэмсэн. Эхний дэлгэцэнд харагддаг `/inspiration/seasons`-ийн зургийг хэвээр үлдээсэн.
 
+### 4. Нүүр хуудасны богино бичлэг (shorts), 2026-11-30
+
+Хэмжилт: headless Edge, гар утас (412×823, 2.625x), slow 4G (150 ms, 1.6 Mbps), CPU 4x. Хэсэг рүү гүйлгэснээс хойш эхний мөрийн харагдах 3 зураг бүрэн гарах хүртэлх хугацаа, 3 удаагийн медиан. «Өмнө», «дараа» хоёулаа ижил локал build (production-ий бичлэгийн жагсаалтаар).
+
+| | Өмнө | Дараа |
+|---|---|---|
+| Гүйлгэснээс харагдах хүртэл | 9.9 с | 3.6 с |
+| Эхний мөрийн 5 зураг | 787 KB (`oardefault.jpg`, 109–192 KB, заримдаа 1080×1920) | 212 KB (`sddefault.webp`, 30–53 KB) |
+| Дарахаас өмнөх YouTube хүсэлт | 0 | 0 |
+
+- Жагсаалт ISR-аар серверт бэлдэгдэж HTML-д ордог (7 сэдэв, бүх самбар). Энэ нь өмнө нь ч зөв байсан.
+- Зураг: `next/image`, custom loader (`shortThumbAt`, lib/shorts.ts). YouTube-ийн CDN-ийн WebP хувилбар руу заадаг тул Vercel-ийн зургийн квот зарцуулахгүй. Shorts-ийн `sddefault`/`hq720` нь 9:16 бичлэгийг голдоо агуулдаг, `object-cover` яг тэр хэсгийг харуулна.
+- Нүүр хуудас: зураг бүгд lazy (хэсэг fold-оос доор). `i.ytimg.com`-д dns-prefetch нь HTML-д, preconnect нь хэсэг 2500 px ойртоход хийгдэнэ.
+- Хэсгийн хуудас (`/stories/photo-video*`): эхний 4 зураг `eager` + `fetchPriority="low"`. Low байхгүй бол React 19 `<link rel=preload>` нэмж hero-той өрсөлддөг. Preconnect HTML-д байна.
+- Iframe зөвхөн дарахад ачаалагдана (facade). Карт дээр hover, touch, focus хийхэд youtube-nocookie.com, fonts.gstatic.com-д preconnect хийнэ. Дарсны дараах iframe ~1.9 MB (YouTube-ийн player) хэвээр, хугацаа нь (~7 с) хэмжилтийн хэлбэлзлийн дотор өөрчлөгдөөгүй.
+- Lighthouse (mobile): shorts fold-оос доор тул оноо, LCP өөрчлөгдөөгүй (хэлбэлзлийн дотор).
+
 ## Өөрчлөгдөөгүй зүйлс
 
 URL, текст, дизайн, title, description, canonical, robots, sitemap-ийн агуулга, Google tag-ууд (GA4, Search Console), нүүр хуудас.
