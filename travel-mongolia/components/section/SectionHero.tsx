@@ -1,5 +1,6 @@
 'use client';
 
+import { splitLocalePath } from '@/lib/i18n/locales';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 
@@ -20,7 +21,8 @@ export default function SectionHero({
   title: string;
   intro: string;
 }) {
-  const pathname = usePathname();
+  // /en/... (app/(i18n)/[lang]) хуудсанд хэлний угтваргүй зам — мөр, hero-г монгол хаягтай тулгана
+  const pathname = splitLocalePath(usePathname()).path;
   return (
     <ImageHero
       image={image}

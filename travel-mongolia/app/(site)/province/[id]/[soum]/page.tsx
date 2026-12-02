@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import React, { cache } from 'react';
 
@@ -23,7 +23,7 @@ import { ui } from '@/lib/i18n/ui';
 // Сумын дэлгэрэнгүй (/province/<аймаг>/<сум>). Зөвхөн ownPage=true (150-аас дээш үгтэй) сумд
 // тусдаа хуудастай; бусдыг нь аймгийн хуудасны "Сумд" хэсэг рүү (#<сум>) шилжүүлнэ.
 // Орчуулга: /<хэл>/province/<аймаг>/<сум> (app/(site)/[lang]/...) энэ компонентыг хэлээр нь дуудна. Тухайн хэлээр
-// нийтлэгдээгүй (publishedLocales) сум 404. mn хувилбарын гаралт өөрчлөгдөөгүй.
+// нийтлэгдээгүй (publishedLocales) сум монгол хувилбар руу 307. mn хувилбарын гаралт өөрчлөгдөөгүй.
 export const revalidate = 604800;
 
 interface Props {
@@ -64,7 +64,11 @@ export default async function SoumPage({ params }: Props) {
   const lp = (p: string) => localizedHref(p, locale);
   const s = await loadSoum(id, soum);
   if (!s || !visibleIn(s, locale)) {
-    if (locale !== DEFAULT_LOCALE) notFound();
+    if (locale !== DEFAULT_LOCALE) {
+      // Орчуулга нийтлэгдээгүй сум: монгол хувилбар руу түр (307) — lib/i18n/page.ts requireTranslation-тэй ижил
+      if (s) redirect(`/province/${s.provinceSlug}/${s.slug}`);
+      notFound();
+    }
     // /province/umnugovi/<сум> → /province/umnugov/<сум>
     const alias = PROVINCE_ALIASES[decodeURIComponent(id).toLowerCase()];
     if (alias) permanentRedirect(`/province/${alias}/${soum}`);

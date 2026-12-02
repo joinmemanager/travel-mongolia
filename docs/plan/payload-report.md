@@ -592,3 +592,74 @@ doc бүрийн mn/en агуулгын hash, зөвхөн унших холбо
 | `next build` (`CMS_SOURCE=payload`, Neon) | ✅ 118/118, pool алдаа 0. 31 хуудас эхний оролдлогоор 60 сек хэтэрч, 2 дахь оролдлогоор бүгд амжсан (локалаас Neon хүртэлх хоцрогдол; 11/30-нд локал Postgres-ээр 0) — **preview build-ийн логт харах** |
 | `next start` | `/`, `/about-us`, `/province/umnugov`, `/province/khentii/dadal`, `/province/umnugov/khanbogd`, `/videos`: 200, H1 1, ctfassets 0; GA4 script 1, verification meta 1; `/about-us` 2 бүлэг, 10 хүн, 10 зураг Payload-аас; `/api/team` 10; `/admin/login` 200; `/province/umnugovi` 308; sitemap 2,388 `<loc>` |
 | `/en/...` | Neon-д en нийтэлсэн нь зөвхөн түүхийн 13 нийтлэл, `[lang]` route зөвхөн `province`-д → `/en/province/...` бүгд 404 (хүлээгдэж буй). Англи хуудас en орчуулга admin-д нийтлэгдсэний дараа гарна |
+
+## 19. 12/1–12/2: англи хувилбарыг нээв — 893 хуудас en-ээр нийтлэгдэж, /en/ route-ууд, хэл солигч, SEO
+
+Branch `feat/en-launch` (main-аас). Хэрэглэгч admin-д уншиж «сайн» гэж баталсан 893 en ноорогийг нийтэлж, /en/ хуудсуудыг нээв.
+
+**1) Нийтлэлт (Neon) — зөвхөн en locale**
+
+- Анхаар: хуучин `publish-translation.ts` нь ердийн нийтлэлт (`_status: 'published'`) байсан → сүүлийн ноорог дээр суурилж **бүх locale**-ийг нийтэлдэг (нийтлээгүй mn засвар хамт гарах байсан). Түүгээр **огт нийтлээгүй**; скриптийг дахин бичив:
+  - `publishSpecificLocale: locale` — хэлтэй талбарт зөвхөн en-ийг ноорогоос, mn-ийг нийтлэгдсэн хувилбараас; ноорог нь snapshot (latest) болж хадгалагдана (Payload 3.93 `mergeLocalizedData`).
+  - Хэлгүй (бүх хэлд нэг) талбар ноорогоос авагддаг тул ноорог ≠ нийтлэгдсэн doc-ийг **алгасна**; хэзээ ч нийтлэгдээгүй doc-ийг алгасна (mn ноорог гарах тул); `--all-drafts`, `--dry`, `--limit`; mn-ийг хүлээж авахгүй.
+  - `publishedLocales`-д en нэмнэ («Орчуулга нийтлэгдсэн хэлүүд»), `context.skipRevalidate`.
+- Шинэ `scripts/payload/snapshot-locales.ts` (зөвхөн уншина): doc бүрийн нийтлэгдсэн ба сүүлийн хувилбарын mn (+хэлгүй талбар), en hash, `_status`, `publishedLocales`; `--compare`.
+- Дараалал: локал Postgres-т туршилт (Дадал) → Neon «өмнө» snapshot → **3 хуудас** (`soum/tic-c13-73`, `heritagePlace/tic-c1-417`, `place/tic-c2-54`) → харьцуулалт цэвэр → dry run (890, алгасах 0) → **890**.
+- Анхаар (санамсаргүй тохиолдол): `C:\project\teslatraders`-ийн `.env.local`-д `DATABASE_URI` байхгүй тул CLI анхдагчаар **локал** Postgres-т холбогддог. Эхний уншилт локал байсныг илрүүлж (Neon-д юу ч бичээгүй), Neon-ий холболтыг payload worktree-ийн `.env.local`-оос ачааллаа.
+
+| Snapshot (`backups/neon-snapshot-2026-12-01-en-{before,after3,after}.json`) | Үр дүн |
+|---|---|
+| en нийтэлсэн (`publishedLocales` ∋ en) | 0 → **893** (soum 235, heritagePlace 331, place 323, destination 4) |
+| Нийтлэгдсэн en өөрчлөгдсөн / `publishedLocales`-д en нэмэгдсэн | 893 / 893, бусад өөрчлөлт 0 |
+| en ноорог (сүүлийн en ≠ нийтлэгдсэн en) | 893 → **0** |
+| Нийтлэгдсэн `_status` өөрчлөгдсөн | 0 |
+| **Миний 893 doc-ийн нийтлэгдсэн mn** | **0 өөрчлөлт** |
+| Нийтлэгдсэн mn өөрчлөгдсөн (бүх DB) | 10 — бүгд **province**: өөр session 07:54 UTC-д `publishSpecificLocale: 'mn'`-ээр нийтэлсэн (хувилбарын түүхээр шалгасан; энэ скрипт province-д хүрээгүй) |
+| mn ноорог өөрчлөгдсөн (бүх DB) | 100 (province 22, soum 78) — өөр session-ий 07:35–08:18 UTC-ийн mn ноорог. Үүнээс 5 сум (Дадал, Баянтүмэн г.м.) миний 893-т орсон: нийтлэгдсэн mn нь хуучин утгаараа үлдэж, тэдний mn ноорог сүүлийн хувилбар (snapshot) болж хэвээр — admin-д ноорог харагдана |
+
+Лог: `backups/publish-en-2026-12-01.log`. Анхаар: CLI-аас нийтэлсэн тул сайтын кэш hook-оор шинэчлэгдээгүй → доорх кэшийн түлхүүр.
+
+**2) /en/ хуудсууд** (`app/(i18n)/[lang]/…`, монгол хуудасны компонентыг `setRequestLocale`-оор дуудна; `lib/i18n/page.ts`):
+
+| Route | Төрөл | en |
+|---|---|--:|
+| `/en/province/<аймаг>/<сум>` (өмнө нь байсан) | soum (`ownPage`) | 235 (93 нь тусдаа хуудастай, бусад нь аймгийн хуудас руу) |
+| `/en/destination/heritage/place/<slug>` | heritagePlace | 331 |
+| `/en/destination/landscapes/<slug>` | place (landscape) | 180 |
+| `/en/destination/protected/<slug>` | place (тусгай хамгаалалттай) | 69 |
+| `/en/things-to-do/museums/<slug>` | place (музей, театр) | 48 |
+| `/en/things-to-do/wellness/<slug>` | place (рашаан) | 26 |
+| `/en/destination/<slug>` | destination | 4 |
+
+- **Орчуулгагүй хуудас (/en/… байгаа ч en нийтлэгдээгүй) → монгол хувилбар руу 307.** Сонголт: 404-тэй харьцуулахад англи хуудаснаас орчуулгагүй хуудас руу холбоос эвдрэхгүй; sitemap, hreflang-д ороогүй тул Google ийм хаягийг index-лэхгүй (redirect нь soft-404 биш); 308 биш — орчуулга нийтлэгдмэгц хаяг шууд ажиллана. Танихгүй хэл/entry байхгүй → 404. Сумын хуудас ч мөн 404 → 307 болсон.
+- **Англи орчуулгагүй төрлүүд** (нүүр, аймаг, түүх, соёл, амьтан, буудал, мэдээ/нийтлэл): /en/ хуудас үүсгээгүй — нээх контент байхгүй. `proxy.ts` нь /en, /zh, /ru, /ko, /ja-ийн орчуулгын route-гүй (`LOCALIZED_ROUTES`-д ороогүй) хаягийг монгол хувилбар руу 307 болгоно (layout render хийхгүй; эхлээд хуудсаар хийхэд /en нүүрний redirect build-д 60 сек хэтэрсэн). Түүхийн 13 нийтлэлд en агуулга байгаа ч `publishedLocales`-д en ороогүй (энэ 893-т ороогүй тул нийтлээгүй). Аймгийн `title`-д en байхгүй.
+- Хуудасны UI бичвэр `lib/i18n/ui.ts`-ийн `place.*`, `cat.*`, `weather.*`, `section.things.*` (mn нь өмнөх хатуу бичвэртэй үг үсгээрээ ижил). Аймгийн нэр CMS-д en-гүй тул /en/ хуудсанд толийн нэр (`lib/i18n/provinceEn.ts`, glossary). Зургийн кредит «Зураг:» → «Photo:». Орчуулгын хуудсанд CMS-ийн орчуулагдаагүй монгол блокууд (холбоотой аялал/захиалга, «Хэрхэн зөв аялах», ESG) болон кирилл сумын нэрийг харуулахгүй.
+- Музей/рашаан: `(sec-things)` layout (hero англиар, «Сэдвийн жагсаалт»-ын мөрүүд англи нэртэй, гэхдээ орчуулгагүй тул монгол хуудас руу). Section компонентууд pathname-аас хэлний угтварыг хасна.
+
+**3) Хэл солигч** (`components/Navbar.tsx`): хэл сонгоход хуудсанд `<link rel="alternate" hreflang="…">` байвал (зөвхөн тухайн хэлээр НИЙТЛЭГДСЭН үед гардаг) тэр хаяг руу, googtrans-гүй. Байхгүй бол өмнөх шигээ Google Translate. /en/ хуудаснаас MN → монгол хувилбар; zh/ru/ko/ja → монгол хувилбарыг Google Translate-ээр.
+
+**4) SEO**
+- /en/ хуудас: өөрийн canonical (`/en/…`), hreflang `mn` + `en` + `x-default` (= mn), `og:locale en_US`, `<html lang="en">`, англи title/description (en `seoTitle`/`seoDescription`).
+- Монгол хуудас: canonical, title, description, og **өөрчлөгдөөгүй**; англи хувилбар нийтлэгдсэн хуудсанд л hreflang (`mn`, `en`, `x-default`) нэмэгдэнэ (харилцан hreflang шаардлагатай).
+- `sitemap.xml`: монгол мөрүүд хэвээр + төгсгөлд /en/ хаягууд (hreflang-тай). `/sitemaps/en.xml` бүх төрлөөр (`lib/i18n/localizedUrls.ts`), x-default нэмсэн.
+- Payload-ийн Data Cache түлхүүр `'l2'` (`lib/contentful.ts`): CLI нийтлэлт hook-гүй тул Vercel-ийн 7 хоногийн кэшид хуучин `publishedLocales` үлдэхээс сэргийлж deploy-ийн дараа шинээр уншина (нэг удаагийн дахин татах).
+
+**5) Admin: rich text-ийн embed зураг цаасны дүрсээр** — шалтгаан: `media.upload.adminThumbnail: 'w480'` → Payload `thumbnailURL`-ийг `/api/media/file/…-w480.webp` гэж тооцдог, харин R2-д `disablePayloadAccessControl` тул тэр endpoint ажиллахгүй → зураг ачаалагдахгүй → Lexical-ийн upload node файлын дүрс харуулна. Засвар: `adminThumbnail` функц → R2-ийн public w480 URL (R2-гүй локалд `null` → `url`). Neon дээр шалгасан: `thumbnailURL` = `https://pub-…r2.dev/media/…-w480.webp`, HTTP 200 image/webp. Сайтад нөлөөгүй (`thumbnailURL` кодонд ашиглагддаггүй).
+
+**6) Шалгалт** (локал `next build` + `next start`, `CMS_SOURCE=payload`, Neon, production горим, `CMS_PREVIEW_DRAFTS=0`)
+
+| | Үр дүн |
+|---|---|
+| `tsc --noEmit` | өмнөх 2 алдаа л (map/page, RoutesExplorer) |
+| `next build` | ✅ 118/118 + 7 `/[lang]` route + Proxy. Анхаар: локалаас Neon руу query 4–8 сек (12/2-ны сүлжээ) тул 7 worker-тэй build-д зарим монгол хуудас (/plan/accommodation г.м., миний хүрээгүй) 60 секундийн 3 оролдлогод хэтэрч 2 удаа унасан; `staticPageGenerationTimeout: 180`-ийг **түр** (commit-д ороогүй) тавьж амжилттай. Өмнөх 3 build (60 сек) амжилттай. Vercel (Neon-той ойр) дээр — preview build-ийн логийг харна уу |
+| sitemap | `/sitemaps/en.xml` 751 хаяг (heritage 331, landscapes 180, protected 69, музей 48, рашаан 26, сум 93, destination 4); `sitemap.xml` 3,122 `<loc>` (монгол хэвээр + 751 /en/) — богино (noindex) болон тусдаа хуудасгүй сум орохгүй |
+| /en/ хуудас (headless Edge, 375px): сум (Дадал, Тэс), дурсгалт газар, музей, рашаан, байгалийн газар, тусгай хамгаалалттай, destination (Тэрэлж) | 7/7: 200, `<html lang="en">`, англи title/H1/description, canonical `/en/…`, hreflang 3 (mn, en, x-default), og:locale en_US, `<main>`-д кирилл **0**, «soum» зөв, «sum» 0, хэвтээ гүйлгэлт 0, эвдэрсэн зураг 0, console алдаа 0 |
+| /en/ — орчуулгагүй төрөл: нүүр, аймаг, түүх, соёл (ёс заншил), амьтан, буудал, мэдээ | 307 → монгол хувилбар (Google Translate-ээр үзнэ) |
+| Бусад | `/en/destination/heritage/place/<байхгүй>` 404, `/xx/…` 404, `/ru/province/khentii/dadal` 307 → mn, `/en/province/arkhangai/ulziit` (тусдаа хуудасгүй) 308 → `/province/arkhangai#ulziit` |
+| Хэл солигч (1440px) | Дадал, дурсгалт газар, музей: MN → EN → `/en/…` (googtrans cookie-гүй), /en/ → MN → монгол хуудас; `/about/history` (орчуулгагүй): EN → Google Translate (`googtrans=/mn/en`, өмнөх шиг). Console алдаа 0. Анхаар: hreflang-ийн бүтэн URL production домэйнтэй тул preview-д зөвхөн замыг ашигладаг |
+| Монгол хуудас (production ↔ локал, 16 хуудас: аймаг, сум, газрууд, жагсаалтууд, түүх, ёс заншил, амьтан, буудал, мэдээ) | 16/16 status, title, canonical, description, H1, og:locale, `<main>` текст **ижил**; зөвхөн англи хувилбартай хуудсанд hreflang (mn, en, x-default) нэмэгдсэн. (Нүүр хуудасны богино бичлэгийн tab — локалд `YOUTUBE_API_KEY` байхгүйгээс, кодтой хамаагүй) |
+
+**Үлдсэн / анхаарах**
+- Аймгийн `title`-д en орчуулга байхгүй (кодонд толийн нэр fallback). Түүх (13 нийтлэл en агуулгатай, `publishedLocales`-гүй), соёл, амьтан, буудал, мэдээ, нүүр, аймгийн хуудсанд англи хувилбар хараахан байхгүй.
+- Deploy-ийн дараа: `/en/…` хуудсууд, hreflang, sitemap нь шинэ кэш түлхүүрээр (`'l2'`) Neon-оос шинээр уншина. Sitemap ISR 1 өдөр.
+- Нөгөө session-ий 10 аймгийн нийтлэгдсэн mn өөрчлөлт, 22 аймаг + 78 сумын mn ноорог энэ ажлаас үл хамааран Neon-д байна.

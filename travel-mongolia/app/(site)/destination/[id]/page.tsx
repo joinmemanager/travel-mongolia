@@ -18,11 +18,13 @@ import { pageMetadata, richTextToPlain, truncate } from '@/lib/seo';
 import { photoSrc } from '@/lib/images';
 import { mergedPlaceFacts } from '@/lib/tourismPlaces';
 import { productionStaticParams } from '@/lib/navigation';
+import { localizeMeta, pageLang, publishedLocalesOf, requireTranslation, translatedItems } from '@/lib/i18n/page';
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
+// Орчуулга: /<хэл>/destination/<slug> (app/(i18n)/[lang]/...) энэ компонентыг хэлээр нь дуудна.
 // 'destination' төрлийн entry-г slug-аар (хуучин холбоосод ID-аар) татна.
 // generateMetadata болон хуудас хоёулаа ашиглах тул нэг л удаа татна.
 const getDestination = cache(async (param: string) => getEntryBySlugOrId('destination', param));
@@ -36,20 +38,22 @@ function getImageUrl(fields: any): string | undefined {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const found = await getDestination(id);
-  if (!found) return { title: 'Мэдээлэл олдсонгүй', robots: { index: false } };
+  const { t } = pageLang();
+  if (!found) return { title: t('notFound'), robots: { index: false } };
   const destination = found.entry;
 
   const fields = destination.fields as any;
-  return pageMetadata({
+  const meta = pageMetadata({
     title: fields.title,
     description: fields.seoDescription || truncate(
       richTextToPlain(fields.description) ||
         fields.subtitle ||
-        `${fields.title}: Монголд аялах онцлох газар, үзэх зүйлс, аяллын мэдээлэл.`
+        t('place.destinationDescFallback', { x: fields.title })
     ),
     path: `/destination/${entryKey(destination)}`,
     image: getImageUrl(fields),
   });
+  return localizeMeta(meta, `/destination/${entryKey(destination)}`, publishedLocalesOf(destination));
 }
 
 export default async function DestinationDetailPage({ params }: Props) {
@@ -62,8 +66,11 @@ export default async function DestinationDetailPage({ params }: Props) {
   const destination = found.entry;
   // Хуучин ID хаягаар орж ирвэл slug хаяг руу байнгын redirect
   if (found.matchedBy === 'id' && entryKey(destination) !== id) {
-    permanentRedirect(`/destination/${entryKey(destination)}`);
+    permanentRedirect(pageLang().lp(`/destination/${entryKey(destination)}`));
   }
+  requireTranslation(publishedLocalesOf(destination), `/destination/${entryKey(destination)}`);
+  // Орчуулгын хуудсанд CMS-ийн монгол хэсгүүдийг (захиалга, хэрхэн зөв аялах, ESG) харуулахгүй — орчуулагдаагүй
+  const { t, lp, isMn } = pageLang();
 
   const fields = destination.fields as any;
   const imageUrl =
@@ -71,11 +78,11 @@ export default async function DestinationDetailPage({ params }: Props) {
     photoSrc('whiteHorse', 1600);
 
   // Ихэнх газар координатгүй тул зайгаар эрэмбэлэхгүй: "Бусад газрууд"
-  const others = (await getDestinationCards()).filter((p) => p.id !== destination.sys.id).slice(0, 3);
+  const others = translatedItems(await getDestinationCards(), ['region']).filter((p) => p.id !== destination.sys.id).slice(0, 3).map((x) => ({ ...x, href: lp(x.href) }));
 
   // Холбоотой аялал, туршлага, үйлчилгээ: related_* талбар, байхгүй бол ижил аймаг
   const placeFields: any = found.entry.fields || {};
-  const related = await getRelatedItems({
+  const related = !isMn ? [] : await getRelatedItems({
     experienceIds: linkIds(placeFields.relatedExperience),
     providerIds: linkIds(placeFields.relatedProvider),
     productIds: linkIds(placeFields.relatedProduct),
@@ -83,7 +90,7 @@ export default async function DestinationDetailPage({ params }: Props) {
   });
 
   // Хэрхэн зөв аялах (visitorGuidance)
-  const guidance = await getGuidanceFor(destination.sys.id);
+  const guidance = isMn ? await getGuidanceFor(destination.sys.id) : [];
   // TIC-ээс нэгтгэсэн тусгай хамгаалалттай газар: ангилал, аймгийн холбоос
   const facts = mergedPlaceFacts(destination, 'destination');
 
@@ -91,15 +98,15 @@ export default async function DestinationDetailPage({ params }: Props) {
     <PlaceTemplate
       image={{ src: imageUrl, alt: fields.title || 'Destination' }}
       title={fields.title || 'Destination'}
-      back={{ href: '/#highlights', label: 'Нүүр хуудас руу буцах' }}
+      back={{ href: '/#highlights', label: t('place.backHome') }}
       analytics={{ content_type: 'destination', content_id: entryKey(destination), province: placeFields.province || '' }}
-      bookings={<RelatedBookings items={related} campaign="destination" contentId={entryKey(destination)} />}
-      nearby={{ title: 'Бусад газрууд', places: others }}
+      bookings={isMn ? <RelatedBookings items={related} campaign="destination" contentId={entryKey(destination)} /> : undefined}
+      nearby={{ title: t('place.others'), places: others }}
       aside={facts ? <PlaceFacts place={facts} /> : undefined}
       links={[
-        { label: 'Зорих газрууд', href: '/destination/region' },
-        { label: 'Түүхэн өв, дурсгалт газрууд', href: '/destination/heritage' },
-        { label: 'Газрын зураг', href: '/destination/map' },
+        { label: t('destinations'), href: lp('/destination/region') },
+        { label: t('place.heritageList'), href: lp('/destination/heritage') },
+        { label: t('nav.map'), href: lp('/destination/map') },
       ]}
     >
       <div className="text-neutral-800">
@@ -107,11 +114,11 @@ export default async function DestinationDetailPage({ params }: Props) {
           <RichText document={fields.description} />
         ) : (
           <p className="text-base sm:text-lg text-neutral-500 italic">
-            Тун удахгүй дэлгэрэнгүй мэдээлэл нэмэгдэнэ...
+            {t('place.moreSoon')}
           </p>
         )}
       </div>
-      <PlaceEsgBlocks fields={(found.entry as any).fields} />
+      {isMn && <PlaceEsgBlocks fields={(found.entry as any).fields} />}
       <GuidanceBlock items={guidance} />
     </PlaceTemplate>
   );

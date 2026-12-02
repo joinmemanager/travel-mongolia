@@ -1,17 +1,13 @@
 import type { Metadata } from 'next';
 
-import PlaceArticle, { placeArticleMetadata, type PlaceArticleConfig } from '@/components/places/PlaceArticle';
+import PlaceArticle, { placeArticleMetadata } from '@/components/places/PlaceArticle';
+import { MUSEUM_ARTICLE } from '@/lib/placeArticles';
 import { productionStaticParams } from '@/lib/navigation';
 
 // Музей, театр, соёлын төвийн нийтлэл (Contentful `place`, TIC cate17)
 export const revalidate = 604800;
 
-const CFG: PlaceArticleConfig = {
-  base: '/things-to-do/museums',
-  listLabel: 'Музей, театр',
-  categories: ['museum', 'theatre', 'culture-center'],
-  schemaType: 'TouristAttraction',
-};
+const CFG = MUSEUM_ARTICLE;
 
 interface Props {
   params: Promise<{ slug: string }>;

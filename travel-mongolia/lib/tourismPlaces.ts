@@ -60,6 +60,8 @@ export interface PlaceSummary {
 
 export interface PlaceDetail extends PlaceSummary {
   body?: any;
+  // Орчуулга нийтлэгдсэн хэлүүд (Payload; Contentful горимд хоосон) — /en/... хуудас
+  publishedLocales: string[];
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -91,6 +93,7 @@ function toPlace(e: any): PlaceDetail {
     body: f.body,
     seoTitle: f.seoTitle,
     seoDescription: f.seoDescription,
+    publishedLocales: Array.isArray(f.publishedLocales) ? f.publishedLocales : [],
   };
 }
 
