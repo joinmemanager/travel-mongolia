@@ -71,9 +71,9 @@ function questionize(body, label) {
 
 const SRC = `## Эх сурвалж
 
-- ҮСХ, хүн амын тоо, баг (сум, багаар), 2025: [data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__1_Population,%20household/DT_NSO_0300_004V5.px/>)
-- ҮСХ, өрхийн тоо, 2025: [data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__1_Population,%20household/DT_NSO_0300_006V5.px/>)
-- ҮСХ, малын тоо (сумаар), 2025: [data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Industry,%20service__Livestock/DT_NSO_1001_021V1.px/>)`;
+- ҮСХ, хүн амын тоо, баг (сум, багаар), 2025: [«МОНГОЛ УЛСАД ОРШИН СУУГАА ХҮН АМЫН ТОО, байршил, баг, хороо, жилээр» хүснэгт, data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__1_Population,%20household/DT_NSO_0300_004V5.px/>)
+- ҮСХ, өрхийн тоо, 2025: [«ӨРХИЙН ТОО, байршил, баг, хороо, жилээр» хүснэгт, data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__1_Population,%20household/DT_NSO_0300_006V5.px/>)
+- ҮСХ, малын тоо (сумаар), 2025: [«МАЛЫН ТОО, малын төрөл, баг, хороо, жилээр» хүснэгт, data.1212.mn](<https://data.1212.mn/pxweb/mn/NSO/NSO__Industry,%20service__Livestock/DT_NSO_1001_021V1.px/>)`;
 
 const [mode, srcArg, cfgArg, outArg] = process.argv.slice(2);
 const { entries } = parseBatch(fs.readFileSync(path.resolve(srcArg), 'utf8'));
