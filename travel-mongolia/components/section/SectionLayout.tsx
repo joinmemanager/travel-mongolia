@@ -1,6 +1,8 @@
 import React from 'react';
 
 import { isPreviewEnv, liveHref } from '@/lib/navigation';
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
+import { ui, type UiKey } from '@/lib/i18n/ui';
 import { getSection, sectionRows, sectionTitle } from '@/lib/sections';
 
 import { SectionFiltersProvider } from './SectionFilters';
@@ -13,13 +15,18 @@ import SectionSidebar from './SectionSidebar';
 // Нэг group доторх хуудас хооронд шилжихэд hero, жагсаалт байрандаа үлдэж зөвхөн children солигдоно.
 export default function SectionLayout({
   sectionId,
+  locale = DEFAULT_LOCALE,
   children,
 }: {
   sectionId: string;
+  // app/(i18n)/[lang]/... : hero-гийн гарчиг, kicker, intro толиос (section.<id>.title|kicker|intro)
+  locale?: string;
   children: React.ReactNode;
 }) {
   const section = getSection(sectionId);
-  const title = sectionTitle(section);
+  const tr = locale === DEFAULT_LOCALE ? null : ui(locale);
+  const key = (k: string) => `section.${sectionId}.${k}` as UiKey;
+  const title = tr ? tr(key('title')) : sectionTitle(section);
   // Production дээр нийтлэгдээгүй мөрийг нууна. Preview дээр planned (хуудасгүй) мөрөөс бусад нь харагдана.
   const rows = sectionRows(section).filter((r) =>
     isPreviewEnv() ? r.status !== 'planned' : liveHref(r.href)
@@ -30,9 +37,9 @@ export default function SectionLayout({
       <SectionHero
         baseHref={section.baseHref}
         image={section.hero.image}
-        kicker={section.hero.kicker}
-        title={section.heroTitle || title}
-        intro={section.hero.intro}
+        kicker={tr ? tr(key('kicker')) : section.hero.kicker}
+        title={tr ? title : section.heroTitle || title}
+        intro={tr ? tr(key('intro')) : section.hero.intro}
       />
 
       {/* Шүүлтүүрийг хуудас бүртгэж, жагсаалт харуулна (SectionFilters) */}

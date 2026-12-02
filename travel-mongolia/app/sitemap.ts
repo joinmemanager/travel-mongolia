@@ -17,6 +17,8 @@ import { SPECIES_SECTION } from '@/lib/species';
 import { lastAddedVideo, VIDEOS_BASE } from '@/lib/videos';
 import { getVideos } from '@/lib/videosData';
 import { CATEGORY_INFO, type PlaceCategory } from '@/lib/tourismPlaces';
+import { localeByCode, localizedPath } from '@/lib/i18n/locales';
+import { localizedUrls } from '@/lib/i18n/localizedUrls';
 
 const placeBase = (c: PlaceCategory) => CATEGORY_INFO[c]?.base || '/destination/protected';
 
@@ -166,5 +168,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map(({ path, e }) => ({ url: `${SITE_URL}${path}`, lastModified: e.sys.updatedAt, priority: 0.5 })),
   ];
 
-  return [...staticPages, ...dynamicPages];
+  // Орчуулгын хуудсууд (/en/..., 2026-12-01): зөвхөн тухайн хэлээр нийтлэгдсэн (publishedLocales), hreflang-ийн хамт.
+  // Дээрх монгол мөрүүд өөрчлөгдөөгүй. /sitemaps/<хэл>.xml-д мөн ижил жагсаалт.
+  const translated: MetadataRoute.Sitemap = (await localizedUrls()).flatMap((u) => {
+    const languages = {
+      mn: `${SITE_URL}${u.path}`,
+      ...Object.fromEntries(u.locales.map((c) => [localeByCode(c)?.hreflang || c, `${SITE_URL}${localizedPath(u.path, c)}`])),
+      'x-default': `${SITE_URL}${u.path}`,
+    };
+    return u.locales.map((c) => ({
+      url: `${SITE_URL}${localizedPath(u.path, c)}`,
+      lastModified: u.lastmod,
+      priority: 0.5,
+      alternates: { languages },
+    }));
+  });
+
+  return [...staticPages, ...dynamicPages, ...translated];
 }

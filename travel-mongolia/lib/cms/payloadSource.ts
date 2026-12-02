@@ -3,6 +3,8 @@ import { getPayload, type Where } from 'payload';
 import config from '@payload-config';
 import { CF_SCHEMA, type CfField } from '@/payload/cfSchema';
 
+import { PROVINCE_EN } from '@/lib/i18n/provinceEn';
+
 import { lexicalToCf } from './richText';
 
 // Payload-ийн өгөгдлийг Contentful-ийн CDA хариуны хэлбэрт (withoutLinkResolution: items + includes) буулгана.
@@ -110,6 +112,9 @@ class Collector {
       fields[f.id] = v;
     }
     if (doc.publishedLocales?.length) fields.publishedLocales = doc.publishedLocales;
+    // Аймгийн нэр en-д орчуулагдаагүй (mn fallback, кирилл) бол толийн англи нэр (/en/... хуудас, lib/i18n/provinceEn.ts)
+    if (collection === 'province' && this.locale === 'en' && /[Ѐ-ӿ]/.test(String(fields.title || '')) && PROVINCE_EN[doc.slug])
+      fields.title = PROVINCE_EN[doc.slug];
     return {
       metadata: { tags: [] },
       sys: {

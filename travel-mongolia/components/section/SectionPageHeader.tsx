@@ -1,5 +1,6 @@
 'use client';
 
+import { splitLocalePath } from '@/lib/i18n/locales';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useRef } from 'react';
 
@@ -19,7 +20,8 @@ export default function SectionPageHeader({
   parentCrumb?: Crumb;
   rows: SectionRow[];
 }) {
-  const pathname = usePathname();
+  // /en/... (app/(i18n)/[lang]) хуудсанд хэлний угтваргүй зам — мөр, hero-г монгол хаягтай тулгана
+  const pathname = splitLocalePath(usePathname()).path;
   const ref = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   const isBase = pathname === baseHref;

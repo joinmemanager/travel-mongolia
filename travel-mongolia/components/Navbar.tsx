@@ -14,6 +14,7 @@ import {
   type NavItem,
   type NavSection,
 } from '@/lib/navigation';
+import { localeByCode } from '@/lib/i18n/locales';
 import { SITE_LANGUAGES } from '@/lib/languages';
 import { Ui } from '@/components/i18n/Ui';
 import { UI, ui, type UiKey } from '@/lib/i18n/ui';
@@ -134,16 +135,42 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
     document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   };
 
+  // Хэл солих (2026-12-01): тухайн хуудасны жинхэнэ орчуулга (/en/...) нийтлэгдсэн бол түүн рүү шилжинэ. Үүнийг
+  // хуудасны hreflang <link> (lib/i18n/seo.ts — зөвхөн нийтлэгдсэн хэлүүд) -ээс уншина. Орчуулгагүй бол өмнөх шигээ
+  // Google Translate (googtrans cookie). /en/... хуудаснаас (body[data-site-lang]) MN эсвэл орчуулгагүй хэл сонгоход
+  // монгол хувилбар руу очиж (Google Translate-тэй) нээнэ.
   const handleLanguageChange = (langCode: string) => {
     setSelectedLang(langCode);
     setIsLangOpen(false);
 
+    // hreflang нь үргэлж production домэйнтэй (metadataBase) — preview/локалд тэр домэйн рүү үсрэхгүйн тулд зөвхөн зам
+    const alternate = (hreflang: string) => {
+      const href = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${hreflang}"]`)?.href;
+      if (!href) return undefined;
+      const u = new URL(href, window.location.href);
+      return `${u.pathname}${u.search}${window.location.hash}`;
+    };
+    const pageLang = document.body.dataset.siteLang; // зөвхөн app/(i18n)/[lang] layout тавина
+    const ownPage = alternate(langCode === 'mn' ? 'mn' : localeByCode(langCode)?.hreflang || langCode);
+
     clearGoogTransCookie();
+
+    if (ownPage && (langCode !== 'mn' || pageLang)) {
+      // Жинхэнэ хувилбар: Google Translate-гүй (монгол руу буцахад cookie-г mn болгоно)
+      if (langCode === 'mn') document.cookie = 'googtrans=/mn/mn; path=/;';
+      window.location.href = ownPage;
+      return;
+    }
 
     if (langCode === 'mn') {
       document.cookie = 'googtrans=/mn/mn; path=/;';
     } else {
       document.cookie = `googtrans=/mn/${langCode}; path=/;`;
+    }
+    // Орчуулгын хуудаснаас (/en/...) орчуулгагүй хэл: монгол хувилбарыг Google Translate-ээр
+    if (pageLang && pageLang !== 'mn') {
+      window.location.href = alternate('mn') || '/';
+      return;
     }
     window.location.reload();
   };

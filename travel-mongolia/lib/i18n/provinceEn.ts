@@ -1,0 +1,26 @@
+// Аймгийн англи нэр (docs/translation/glossary.csv): Payload-ийн province.title-д en орчуулга ороогүй үед /en/...
+// хуудсанд монгол нэрийн оронд (lib/cms/payloadSource.ts). CMS-д en нэр нэмэгдвэл тэр нь давуу.
+export const PROVINCE_EN: Record<string, string> = {
+  arkhangai: 'Arkhangai Province',
+  'bayan-ulgii': 'Bayan-Ulgii Province',
+  bayankhongor: 'Bayankhongor Province',
+  bulgan: 'Bulgan Province',
+  'gov-altai': 'Govi-Altai Province',
+  govsumber: 'Govisumber Province',
+  'darkhan-uul': 'Darkhan-Uul Province',
+  dornogov: 'Dornogovi Province',
+  dornod: 'Dornod Province',
+  dundgov: 'Dundgovi Province',
+  zavkhan: 'Zavkhan Province',
+  orkhon: 'Orkhon Province',
+  uvurkhangai: 'Uvurkhangai Province',
+  umnugov: 'Umnugovi Province',
+  sukhbaatar: 'Sukhbaatar Province',
+  selenge: 'Selenge Province',
+  tuv: 'Tuv Province',
+  uvs: 'Uvs Province',
+  khovd: 'Khovd Province',
+  khuvsgul: 'Khuvsgul Province',
+  khentii: 'Khentii Province',
+  ulaanbaatar: 'Ulaanbaatar',
+};

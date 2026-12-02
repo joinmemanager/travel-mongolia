@@ -5,6 +5,7 @@ import { ContentContext, type ContentContextValue } from '@/components/Analytics
 import Breadcrumbs, { type Crumb } from '@/components/Breadcrumbs';
 import ImageCard from '@/components/design/ImageCard';
 import LinkCard, { type LinkCardItem } from '@/components/design/LinkCard';
+import { pageLang } from '@/lib/i18n/page';
 import type { ImageCredit } from '@/lib/imageCredit';
 import type { PlaceCardData } from '@/lib/places';
 
@@ -122,7 +123,7 @@ export default function PlaceTemplate({
           </section>
         )}
 
-        <LinkCard title="Холбогдох хуудсууд" links={links} columns={3} />
+        <LinkCard title={pageLang().t('place.relatedPages')} links={links} columns={3} />
       </div>
     </main>
   );
