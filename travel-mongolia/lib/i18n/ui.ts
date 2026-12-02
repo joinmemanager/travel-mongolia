@@ -84,6 +84,28 @@ const STRINGS = {
   },
   'footer.rights': { mn: 'Бүх эрх хуулиар хамгаалагдсан.', en: 'All rights reserved.' },
 
+  // ---- Footer-ийн дээрх статистик (components/SiteStats.tsx; түлхүүр = `stats.<StatItem.key>`) ----
+  // «Сум»-ыг Google «arrow/стрелка/箭» гэж орчуулдаг тул бусад хэлэнд англи эх (soum, docs glossary)
+  'stats.aria': { mn: 'Сайтын статистик', en: 'Site statistics', 'zh-CN': '网站统计', ru: 'Статистика сайта', ko: '사이트 통계', ja: 'サイト統計' },
+  'stats.provinces': { mn: 'Аймаг', en: 'Provinces', 'zh-CN': '省份', ru: 'Аймаки', ko: '아이막', ja: 'アイマグ' },
+  'stats.soums': { mn: 'Сум', en: 'Soums', 'zh-CN': '苏木', ru: 'Сомоны', ko: '솜', ja: 'ソム' },
+  'stats.pages': { mn: 'Хуудас', en: 'Pages', 'zh-CN': '页面', ru: 'Страницы', ko: '페이지', ja: 'ページ' },
+  'stats.images': { mn: 'Зураг', en: 'Photos', 'zh-CN': '图片', ru: 'Фото', ko: '사진', ja: '写真' },
+  'stats.languages': { mn: 'Хэл', en: 'Languages', 'zh-CN': '语言', ru: 'Языки', ko: '언어', ja: '言語' },
+  'stats.total': { mn: 'Нийт зочин', en: 'Total visitors', 'zh-CN': '访客总数', ru: 'Всего посетителей', ko: '총 방문자', ja: '総訪問者数' },
+  'stats.yesterday': { mn: 'Өчигдөр', en: 'Yesterday', 'zh-CN': '昨天', ru: 'Вчера', ko: '어제', ja: '昨日' },
+  'stats.week': { mn: 'Өнгөрсөн 7 хоногт', en: 'Past 7 days', 'zh-CN': '过去7天', ru: 'За 7 дней', ko: '최근 7일', ja: '過去7日間' },
+  'stats.month': { mn: 'Өнгөрсөн сард', en: 'Past month', 'zh-CN': '过去一个月', ru: 'За месяц', ko: '지난달', ja: '過去1か月' },
+
+  // ---- Сум (аймгийн хуудас, газар/үйлчилгээний карт). Google «сум»-ыг «arrow» гэж орчуулдаг ----
+  'soum.unit': { mn: 'сум', en: 'soum', 'zh-CN': '苏木', ru: 'сомон', ko: '솜', ja: 'ソム' },
+  'soum.plural': { mn: 'сумд', en: 'soums', 'zh-CN': '苏木', ru: 'сомоны', ko: '솜', ja: 'ソム' },
+  'soum.count': { mn: 'Сумын тоо', en: 'Soums', 'zh-CN': '苏木数', ru: 'Сомонов', ko: '솜 수', ja: 'ソム数' },
+  // /about-us hero-гийн tooltip: «330 сумын баталгаатай мэдээлэл» (тоо нь тусдаа, notranslate)
+  'about.soumsVerified': { mn: 'сумын баталгаатай мэдээлэл', en: 'soums with verified information' },
+  'about.soumsVerifiedAll': { mn: 'Сумдын баталгаатай мэдээлэл', en: 'Verified information on soums' },
+  'soum.orDistrict': { mn: 'Сум, дүүрэг', en: 'Soum / district', 'zh-CN': '苏木/区', ru: 'Сомон / район', ko: '솜 / 구', ja: 'ソム／区' },
+
   // ---- Хэсгийн layout (components/section/*) ----
   'section.topics': { mn: 'Сэдвийн жагсаалт', en: 'Topics' },
   'section.all': { mn: 'Бүгд', en: 'All' },
@@ -97,6 +119,68 @@ const STRINGS = {
   'videos.title': { mn: 'Монголын үзэсгэлэн', en: 'The Beauty of Mongolia' },
   'videos.viewAll': { mn: 'Бүх бичлэгийг үзэх', en: 'Watch all videos' },
   'videos.play': { mn: 'Тоглуулах', en: 'Play' },
+
+  // ---- Газрын хуудас: дурсгалт газар, байгалийн/тусгай хамгаалалттай газар, музей, рашаан, destination ----
+  // (2026-12-01, /en/ хуудсууд). mn нь өмнөх хатуу бичигдсэн бичвэртэй үг үсгээрээ ижил — mn хуудас өөрчлөгдөхгүй.
+  'place.relatedPages': { mn: 'Холбогдох хуудсууд', en: 'Related pages' },
+  'place.facts': { mn: 'Товч мэдээлэл', en: 'Key facts' },
+  'place.category': { mn: 'Ангилал', en: 'Category' },
+  'place.province': { mn: 'Харьяалах аймаг', en: 'Province' },
+  'place.heritageSite': { mn: 'Түүх, соёлын дурсгалт газар', en: 'Historic and cultural site' },
+  'place.location': { mn: 'Байршил', en: 'Location' },
+  'place.weather': { mn: 'Цаг агаар', en: 'Weather' },
+  'place.nearby': { mn: 'Ойролцоох газрууд', en: 'Nearby places' },
+  'place.others': { mn: 'Бусад газрууд', en: 'Other places' },
+  'place.othersOf': { mn: 'Бусад {x}', en: 'Other {x}' },
+  'place.otherPlacesAria': { mn: 'Бусад газар', en: 'Other places' },
+  'place.otherProtectedIn': { mn: '{x} дахь бусад тусгай хамгаалалттай газар', en: 'Other protected areas in {x}' },
+  'place.otherNatureIn': { mn: '{x} дахь бусад байгалийн газар', en: 'Other natural sites in {x}' },
+  'place.descSoon': { mn: 'Энэ газрын дэлгэрэнгүй тайлбар удахгүй нэмэгдэнэ.', en: 'A detailed description of this place is coming soon.' },
+  'place.moreSoon': { mn: 'Тун удахгүй дэлгэрэнгүй мэдээлэл нэмэгдэнэ...', en: 'More details are coming soon...' },
+  'place.backHome': { mn: 'Нүүр хуудас руу буцах', en: 'Back to the home page' },
+  'place.allHeritage': { mn: 'Бүх түүхэн өв', en: 'All heritage sites' },
+  'place.heritageList': { mn: 'Түүхэн өв, дурсгалт газрууд', en: 'Heritage and historic sites' },
+  'place.protectedList': { mn: 'Тусгай хамгаалалттай газрууд', en: 'Protected areas' },
+  'place.landscapes': { mn: 'Байгалийн тогтоц, ландшафт', en: 'Landscapes and landforms' },
+  'place.museumsList': { mn: 'Музей, театр', en: 'Museums and theatres' },
+  'place.wellnessList': { mn: 'Амралт, рашаан сувилал', en: 'Wellness and sanatoriums' },
+  'place.heritageDescFallback': {
+    mn: '{x}: Монголын түүх, соёлын дурсгалт газар. Байршил, цаг агаар, аялах мэдээлэл.',
+    en: '{x}: a historic and cultural site in Mongolia. Location, weather and travel information.',
+  },
+  'place.destinationDescFallback': {
+    mn: '{x}: Монголд аялах онцлох газар, үзэх зүйлс, аяллын мэдээлэл.',
+    en: '{x}: a highlight of travel in Mongolia — what to see and travel information.',
+  },
+  'weather.failed': { mn: 'Цаг агаарын мэдээлэл татагдсангүй', en: 'Weather data could not be loaded' },
+  'weather.loading': { mn: 'Цаг агаар ачааллаж байна...', en: 'Loading weather...' },
+  'weather.source': { mn: 'Эх сурвалж:', en: 'Source:' },
+  // Газрын ангилал (lib/tourismPlaces.ts CATEGORY_INFO-ийн en)
+  'cat.strictly-protected': { mn: 'Дархан цаазат газар', en: 'Strictly protected area' },
+  'cat.strictly-protected.pl': { mn: 'Дархан цаазат газрууд', en: 'Strictly protected areas' },
+  'cat.national-park': { mn: 'Байгалийн цогцолборт газар', en: 'National park' },
+  'cat.national-park.pl': { mn: 'Байгалийн цогцолборт газрууд', en: 'National parks' },
+  'cat.nature-reserve': { mn: 'Байгалийн нөөц газар', en: 'Nature reserve' },
+  'cat.nature-reserve.pl': { mn: 'Байгалийн нөөц газрууд', en: 'Nature reserves' },
+  'cat.natural-monument': { mn: 'Байгалийн дурсгалт газар', en: 'Natural monument' },
+  'cat.natural-monument.pl': { mn: 'Байгалийн дурсгалт газрууд', en: 'Natural monuments' },
+  'cat.museum': { mn: 'Музей', en: 'Museum' },
+  'cat.museum.pl': { mn: 'Музейнүүд', en: 'Museums' },
+  'cat.theatre': { mn: 'Театр, урлагийн чуулга', en: 'Theatre and performing arts' },
+  'cat.theatre.pl': { mn: 'Театр, урлагийн чуулгууд', en: 'Theatres and performing arts groups' },
+  'cat.culture-center': { mn: 'Соёлын төв, номын сан', en: 'Cultural center and library' },
+  'cat.culture-center.pl': { mn: 'Соёлын төв, номын сангууд', en: 'Cultural centers and libraries' },
+  'cat.sanatorium': { mn: 'Рашаан сувилал', en: 'Sanatorium' },
+  'cat.sanatorium.pl': { mn: 'Рашаан сувиллууд', en: 'Sanatoriums' },
+  'cat.landscape': { mn: 'Байгалийн үзэсгэлэнт газар', en: 'Natural landmark' },
+  'cat.landscape.pl': { mn: 'Байгалийн үзэсгэлэнт газрууд', en: 'Natural landmarks' },
+  // Хэсгийн hero (lib/sections.ts) — [lang] хуудсанд
+  'section.things.title': { mn: 'Үзэх, хийх зүйлс', en: 'Things to Do' },
+  'section.things.kicker': { mn: 'Монгол орноор', en: 'Across Mongolia' },
+  'section.things.intro': {
+    mn: 'Байгаль, адал явдал, соёл, хоол, нүүдэлчин ахуй: Монголд үзэж, хийж болох бүхэн.',
+    en: 'Nature, adventure, culture, food and nomadic life: everything to see and do in Mongolia.',
+  },
 } as const satisfies Record<string, UiRow>;
 
 export type UiKey = keyof typeof STRINGS;

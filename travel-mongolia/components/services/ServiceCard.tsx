@@ -1,11 +1,23 @@
 import React from 'react';
 
+import { Ui } from '@/components/i18n/Ui';
 import { placeholderImage } from '@/lib/imageUrl';
 import { mapHref, type ProvinceService, SERVICE_ICON } from '@/lib/serviceTypes';
 
 // Нэг үйлчилгээний карт: аймгийн хуудас, /plan/useful-services хоёуланд.
 export default function ServiceCard({ item: x, aimag }: { item: ProvinceService; aimag?: string }) {
-  const where = [x.soum && `${x.soum} сум`, x.location].filter(Boolean).join('. ');
+  // «сум» толиос (Google «arrow» гэж орчуулдаг)
+  const where = (x.soum || x.location) && (
+    <>
+      {x.soum && (
+        <>
+          {x.soum} <Ui k="soum.unit" />
+        </>
+      )}
+      {x.soum && x.location && '. '}
+      {x.location}
+    </>
+  );
   return (
     <li className="flex gap-3 p-3 bg-white rounded-2xl border border-neutral-200">
       {/* eslint-disable-next-line @next/next/no-img-element */}

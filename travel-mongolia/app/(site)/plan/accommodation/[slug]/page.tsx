@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import React from 'react';
 
 import Breadcrumbs from '@/components/Breadcrumbs';
+import { Ui } from '@/components/i18n/Ui';
 import RichText from '@/components/RichText';
 import { ACCOMMODATION_BASE, accommodationNotice, getAccommodation, KIND_LABEL } from '@/lib/accommodation';
 import { cdnImage, realImage } from '@/lib/imageUrl';
@@ -95,7 +96,12 @@ export default async function AccommodationDetailPage({ params }: Props) {
               <div>
                 <dt className="text-xs font-bold tracking-wider uppercase text-neutral-400">Байршил</dt>
                 <dd className="mt-1 text-neutral-700">
-                  {a.soum ? `${a.soum} сум. ` : ''}
+                  {/* «сум» толиос (Google «arrow» гэж орчуулдаг) */}
+                  {a.soum && (
+                    <>
+                      {a.soum} <Ui k="soum.unit" />.{' '}
+                    </>
+                  )}
                   {a.locationText}
                 </dd>
               </div>

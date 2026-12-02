@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import React, { cache } from 'react';
 
+import SoumName, { splitSoumName } from '@/components/i18n/SoumName';
+import { Ui } from '@/components/i18n/Ui';
 import RichText from '@/components/RichText';
 import PlaceTemplate from '@/components/templates/PlaceTemplate';
 import { cdnImage } from '@/lib/imageUrl';
@@ -21,7 +23,7 @@ import { ui } from '@/lib/i18n/ui';
 // Сумын дэлгэрэнгүй (/province/<аймаг>/<сум>). Зөвхөн ownPage=true (150-аас дээш үгтэй) сумд
 // тусдаа хуудастай; бусдыг нь аймгийн хуудасны "Сумд" хэсэг рүү (#<сум>) шилжүүлнэ.
 // Орчуулга: /<хэл>/province/<аймаг>/<сум> (app/(site)/[lang]/...) энэ компонентыг хэлээр нь дуудна. Тухайн хэлээр
-// нийтлэгдээгүй (publishedLocales) сум 404. mn хувилбарын гаралт өөрчлөгдөөгүй.
+// нийтлэгдээгүй (publishedLocales) сум монгол хувилбар руу 307. mn хувилбарын гаралт өөрчлөгдөөгүй.
 export const revalidate = 604800;
 
 interface Props {
@@ -62,7 +64,11 @@ export default async function SoumPage({ params }: Props) {
   const lp = (p: string) => localizedHref(p, locale);
   const s = await loadSoum(id, soum);
   if (!s || !visibleIn(s, locale)) {
-    if (locale !== DEFAULT_LOCALE) notFound();
+    if (locale !== DEFAULT_LOCALE) {
+      // Орчуулга нийтлэгдээгүй сум: монгол хувилбар руу түр (307) — lib/i18n/page.ts requireTranslation-тэй ижил
+      if (s) redirect(`/province/${s.provinceSlug}/${s.slug}`);
+      notFound();
+    }
     // /province/umnugovi/<сум> → /province/umnugov/<сум>
     const alias = PROVINCE_ALIASES[decodeURIComponent(id).toLowerCase()];
     if (alias) permanentRedirect(`/province/${alias}/${soum}`);
@@ -73,9 +79,11 @@ export default async function SoumPage({ params }: Props) {
   // Нэг аймгийн тусдаа хуудастай бусад сумд
   const siblings = (await getSoumsOfProvince(s.provinceId)).filter((x) => x.ownPage && x.slug !== s.slug);
   const facts = [
-    { label: t('soumCenter'), value: s.center },
-    { label: t('population'), value: s.population },
-    { label: t('area'), value: s.area },
+    // <Ui>: mn хуудсанд Google «Сумын төв»-ийг «arrow» гэж орчуулдаг тул бусад хэлэнд англи эх; [lang] хуудсанд
+    // UiLangProvider-ийн хэлээр (t()-тэй ижил мөр)
+    { label: <Ui k="soumCenter" />, value: s.center },
+    { label: <Ui k="population" />, value: s.population },
+    { label: <Ui k="area" />, value: s.area },
   ].filter((x) => x.value);
 
   // Сумын зураг сүлд/лого бол hero-д сунгахгүй: hero = аймгийн hero, сүлд нь гарчгийн дээрх 96px дугуй тэмдэг.
@@ -83,7 +91,7 @@ export default async function SoumPage({ params }: Props) {
   const isEmblem = !!s.imageId && SOUM_EMBLEM_ASSETS.has(s.imageId);
   const notHero = isEmblem || (!!s.imageId && SOUM_NOT_HERO_ASSETS.has(s.imageId));
   // Зураггүй сумд ч аймгийн hero-г харуулна
-  const heroImage = s.image && !notHero ? { src: s.image, alt: s.title, credit: s.imageCredit } : s.provinceHero;
+  const heroImage = s.image && !notHero ? { src: s.image, alt: s.title, credit: s.imageCredit, altNoTranslate: !!splitSoumName(s.title) } : s.provinceHero;
   // Hero-г Commons зургаар сольсон сумдын сүлд (lib/soumEmblems.ts) мөн тэмдэг хэвээр харагдана
   const emblemSrc = isEmblem ? s.image : soumEmblemUrl(s.id);
   const badge =
@@ -102,6 +110,8 @@ export default async function SoumPage({ params }: Props) {
       image={heroImage}
       badge={badge}
       title={s.title}
+      // «… сум»-ын «сум»-ыг толиос (Google «arrow» гэж орчуулдаг); JSON-LD, metadata-д бүтэн нэр
+      titleNode={<SoumName name={s.title} />}
       subtitle={s.provinceTitle}
       back={{ href: lp(`/province/${s.provinceSlug}#soums`), label: t('backTo', { x: s.provinceTitle }) }}
       analytics={{ content_type: 'soum', content_id: `${s.provinceSlug}/${s.slug}`, province: s.provinceTitle }}
@@ -110,13 +120,13 @@ export default async function SoumPage({ params }: Props) {
         { label: t('home'), href: lp('/') },
         { label: t('provinces'), href: lp('/destination/region#provinces') },
         { label: s.provinceTitle, href: lp(`/province/${s.provinceSlug}`) },
-        { label: s.title, href: lp(`/province/${s.provinceSlug}/${s.slug}`) },
+        { label: s.title, node: <SoumName name={s.title} />, href: lp(`/province/${s.provinceSlug}/${s.slug}`) },
       ]}
       links={[
         { label: s.provinceTitle, href: lp(`/province/${s.provinceSlug}`) },
         ...siblings
           .filter((x) => visibleIn(x, locale))
-          .map((x) => ({ label: x.title, href: lp(`/province/${s.provinceSlug}/${x.slug}`) })),
+          .map((x) => ({ label: x.title, node: <SoumName name={x.title} />, href: lp(`/province/${s.provinceSlug}/${x.slug}`) })),
         { label: t('destinations'), href: lp('/destination/region') },
       ]}
     >
@@ -124,8 +134,8 @@ export default async function SoumPage({ params }: Props) {
         <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900 mb-6">{t('overview')}</h2>
         {facts.length > 0 && (
           <dl className="grid grid-cols-1 gap-3 mb-8 sm:grid-cols-3">
-            {facts.map((x) => (
-              <div key={x.label} className="p-4 bg-white rounded-xl border border-neutral-200/70">
+            {facts.map((x, i) => (
+              <div key={i} className="p-4 bg-white rounded-xl border border-neutral-200/70">
                 <dt className="text-sm text-neutral-500">{x.label}</dt>
                 <dd className="mt-1 font-medium text-neutral-900">{x.value}</dd>
               </div>

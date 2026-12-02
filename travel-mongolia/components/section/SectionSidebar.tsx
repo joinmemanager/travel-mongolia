@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { splitLocalePath } from '@/lib/i18n/locales';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -37,7 +38,8 @@ function findAnchors(root: HTMLElement): Anchor[] {
 // Мөр бүр тусдаа хаяг тул <Link>: хуудас бүтнээр ачаалагдахгүй.
 // scroll={false}: агуулгын эхэнд гүйлгэхийг SectionPageHeader хийнэ (H1 нь layout-д байдаг).
 export default function SectionSidebar({ rows, contentId }: { rows: SectionRow[]; contentId: string }) {
-  const pathname = usePathname();
+  // /en/... (app/(i18n)/[lang]) хуудсанд хэлний угтваргүй зам — мөр, hero-г монгол хаягтай тулгана
+  const pathname = splitLocalePath(usePathname()).path;
   const { t } = useUi();
   const chipsRef = useRef<HTMLDivElement>(null);
   const filterChipsRef = useRef<HTMLDivElement>(null);

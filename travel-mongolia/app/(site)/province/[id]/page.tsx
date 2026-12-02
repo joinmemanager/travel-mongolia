@@ -17,6 +17,8 @@ import WeatherCard from '@/components/province/WeatherCard';
 import RichText from '@/components/RichText';
 import { GuidanceBlock, PlaceEsgBlocks } from '@/components/templates/DetailBlocks';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import SoumName from '@/components/i18n/SoumName';
+import { Ui } from '@/components/i18n/Ui';
 import ImageHero from '@/components/templates/ImageHero';
 import RelatedBookings from '@/components/templates/RelatedBookings';
 import { getEntryBySlugOrId } from '@/lib/entries';
@@ -104,7 +106,7 @@ function factItems(slug: string, f: any): { items: FactItem[]; usedStatic: boole
   let usedStatic = false;
   const items: FactItem[] = [];
   // Contentful-ийн текст эсвэл статик утга (аль нь ч байхгүй бол мөр харагдахгүй)
-  const add = (label: string, cf: string | undefined, value: string | undefined, unit?: string) => {
+  const add = (label: React.ReactNode, cf: string | undefined, value: string | undefined, unit?: string) => {
     if (cf) items.push({ label, value: cf });
     else if (value) {
       items.push({ label, value, unit });
@@ -115,7 +117,8 @@ function factItems(slug: string, f: any): { items: FactItem[]; usedStatic: boole
   add(cfNumber(f.population) ? 'Хүн ам' : `Хүн ам (${POPULATION_YEAR})`, cfNumber(f.population), s.population ? num(s.population) : undefined);
   add('Аймгийн төв', cfText(f.center), s.center);
   add('Улаанбаатараас', undefined, s.distanceFromUb ? num(s.distanceFromUb) : undefined, 'км');
-  add('Сумын тоо', undefined, s.soums ? String(s.soums) : undefined);
+  // «Сум»: толиос (Google «arrow» гэж орчуулдаг)
+  add(<Ui k="soum.count" />, undefined, s.soums ? String(s.soums) : undefined);
   add('Дундаж өндөршил', undefined, s.elevation ? num(s.elevation) : undefined, 'м');
   return { items, usedStatic };
 }
@@ -128,7 +131,7 @@ function Section({
   children,
 }: {
   id: string;
-  title: string;
+  title: React.ReactNode;
   tint: boolean;
   children: React.ReactNode;
 }) {
@@ -395,7 +398,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
 
           {/* Сумд. Тусдаа хуудастай нь холбоос, бусад нь товч танилцуулгатай жагсаалт */}
           {soums.length > 0 && (
-            <Section id="soums" title={`${provinceStem} ${ofUnit} ${isCapital ? 'дүүргүүд' : 'сумд'}`} tint={tint()}>
+            <Section id="soums" title={isCapital ? `${provinceStem} ${ofUnit} дүүргүүд` : <>{provinceStem} {ofUnit} <Ui k="soum.plural" /></>} tint={tint()}>
               {soumPages.length > 0 && (
                 <ul className="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2">
                   {soumPages.map((s) => (
@@ -404,7 +407,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
                         href={`/province/${provinceSlug}/${s.slug}`}
                         className="flex gap-3 justify-between items-center p-4 bg-white rounded-xl border transition-colors border-neutral-200/50 hover:border-[#15803d]"
                       >
-                        <span className="font-medium text-neutral-900">{s.title}</span>
+                        <span className="font-medium text-neutral-900"><SoumName name={s.title} /></span>
                         <span className="text-sm font-semibold text-[#15803d]">Дэлгэрэнгүй →</span>
                       </Link>
                     </li>
@@ -421,7 +424,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
                       className="bg-white rounded-xl border group scroll-mt-28 border-neutral-200/70 open:bg-neutral-50"
                     >
                       <summary className="flex gap-3 justify-between items-center p-4 font-medium list-none cursor-pointer text-neutral-900">
-                        <span>{s.title}</span>
+                        <span><SoumName name={s.title} /></span>
                         <span aria-hidden="true" className="transition-transform text-neutral-400 group-open:rotate-45">+</span>
                       </summary>
                       <div className="px-4 pb-2 max-w-[70ch]">

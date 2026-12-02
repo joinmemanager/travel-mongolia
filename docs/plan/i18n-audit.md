@@ -138,6 +138,16 @@ node scripts/i18n-audit.js --report before.json after.json                   # �
 | `videos.viewAll` / `videos.play` | Бүх бичлэгийг үзэх / Тоглуулах | Watch all videos / Play |
 | /about-us «Гүйцэтгэх баг»-ийн тайлбар (`data/team.ts`, өмнөх ажил) | Төслийг санаачилж, удирдаж, өдөр тутмын ажлыг зохион байгуулдаг баг. | The team that started the project, leads it and organises its day-to-day work. |
 | /about-us «Уран бүтээлчдийн баг»-ийн тайлбар | Зураг авалт, найруулга, эвлүүлгээрээ Монголыг харуулдаг уран бүтээлчид. | Filmmakers who show Mongolia through cinematography, directing and editing. |
+| `stats.*` (footer-ийн статистик, 2026-12-01; 6 хэлээр) | Аймаг / Сум / Хуудас / Зураг / Хэл; Нийт зочин / Өчигдөр / Өнгөрсөн 7 хоногт / Өнгөрсөн сард | Provinces / Soums / Pages / Photos / Languages; Total visitors / Yesterday / Past 7 days / Past month |
+| `soum.unit` / `soum.plural` / `soum.count` / `soum.orDistrict` (2026-12-01) | сум / сумд / Сумын тоо / Сум, дүүрэг | soum / soums / Soums / Soum / district |
+| `about.soumsVerified` / `about.soumsVerifiedAll` (/about-us tooltip) | сумын баталгаатай мэдээлэл / Сумдын баталгаатай мэдээлэл | soums with verified information / Verified information on soums |
+
+Шалтгаан (2026-12-01): Google Translate монгол «сум»-ыг «arrow / стрелка / 箭» гэж орчуулж байсан. «сум»-тай UI бичвэр
+бүр толиор (бусад хэлэнд англи `soum` эх, `lang="en"`) гарна. Payload-ын сумын нэр («Цэнхэр сум» → «Blue arrow»)
+харуулах үед `components/i18n/SoumName.tsx`-ээр хуваагдана (нэр + толины `soum.unit`; hero-гийн alt `translate="no"`).
+Шалгалт: `node scripts/i18n-audit.js --langs ru,zh-CN,en --pages /,/province/arkhangai,/province/khentii/dadal,/province/arkhangai/tsenkher --banned 'arrow|стрелк|箭'`
+(Git Bash-д `MSYS_NO_PATHCONV=1`, эс бөгөөс `/` нь `C:/Program Files/Git/` болдог) — 2026-12-01-нд бүгд 0. Хатуу кодолсон агуулгын бичвэр (`lib/*Data.ts`,
+`AccommodationGuide`-ийн байршил г.м.) энэ ажилд ороогүй.
 
 ## Payload (`feat/payload`)
 

@@ -1,17 +1,13 @@
 import type { Metadata } from 'next';
 
-import PlaceArticle, { placeArticleMetadata, type PlaceArticleConfig } from '@/components/places/PlaceArticle';
+import PlaceArticle, { placeArticleMetadata } from '@/components/places/PlaceArticle';
+import { WELLNESS_ARTICLE } from '@/lib/placeArticles';
 import { productionStaticParams } from '@/lib/navigation';
 
 // Рашаан сувиллын нийтлэл (Contentful `place`, TIC cate8). Жагсаалт: /things-to-do/wellness#sanatorium
 export const revalidate = 604800;
 
-const CFG: PlaceArticleConfig = {
-  base: '/things-to-do/wellness',
-  listLabel: 'Амралт, рашаан сувилал',
-  categories: ['sanatorium'],
-  schemaType: 'HealthAndBeautyBusiness',
-};
+const CFG = WELLNESS_ARTICLE;
 
 interface Props {
   params: Promise<{ slug: string }>;

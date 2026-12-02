@@ -6,6 +6,8 @@ import { SITE_URL } from '@/lib/seo';
 
 export interface Crumb {
   label: string;
+  // Харагдах хувилбар (жишээ нь <SoumName>); JSON-LD-д label
+  node?: React.ReactNode;
   href: string;
 }
 
@@ -41,14 +43,14 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
                     aria-current={isLast ? 'page' : undefined}
                     className={isLast ? 'font-semibold text-neutral-800' : ''}
                   >
-                    {item.label}
+                    {item.node ?? item.label}
                   </span>
                   {!isLast && <span aria-hidden="true" className="text-neutral-300">/</span>}
                 </>
               ) : (
                 <>
                   <Link href={item.href} className="hover:text-[#15803d] transition-colors">
-                    {item.label}
+                    {item.node ?? item.label}
                   </Link>
                   <span aria-hidden="true" className="text-neutral-300">/</span>
                 </>

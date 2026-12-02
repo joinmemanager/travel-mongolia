@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Ui, useUi } from '@/components/i18n/Ui';
+import { UI, type UiKey } from '@/lib/i18n/ui';
 import { statText, type SiteStatsData, type StatItem } from '@/lib/statsFormat';
 
 // Footer-ийн дээрх статистик. Өгөгдөл: lib/siteStats.ts (server), JS ачаалагдсаны дараа /api/stats-аас
@@ -59,6 +61,14 @@ function StatIcon({ name }: { name: string }) {
   );
 }
 
+// Шошго: lib/i18n/ui.ts-ийн `stats.<key>` (MN → монгол, бусад хэлэнд англи lang="en"; Google «Сум»-ыг «arrow»
+// гэж орчуулж байсан). Толинд байхгүй түлхүүр серверийн монгол label-аараа.
+function StatLabel({ item }: { item: StatItem }) {
+  const k = `stats.${item.key}`;
+  const cls = 'mt-2.5 text-sm text-[#C0DD97] md:text-[15px]';
+  return k in UI ? <Ui k={k as UiKey} className={cls} /> : <span className={cls}>{item.label}</span>;
+}
+
 // Нэг мөр: гар утсанд grid (дээд мөр 2×2, доод мөр 3+2, тусгаарлагчгүй), компьютерт тэнцүү өргөнтэй багана, хооронд нь
 // нимгэн хагас тунгалаг цагаан босоо тусгаарлагч.
 function StatRow({ items, progress, big }: { items: StatItem[]; progress: number; big: boolean }) {
@@ -83,7 +93,7 @@ function StatRow({ items, progress, big }: { items: StatItem[]; progress: number
               big ? 'text-[34px] md:text-[52px]' : 'text-[30px] sm:text-[32px] md:text-[46px]'
             }`}
           />
-          <span className="mt-2.5 text-sm text-[#C0DD97] md:text-[15px]">{item.label}</span>
+          <StatLabel item={item} />
           {item.note && <span className="mt-1 text-xs text-[#C0DD97]">{item.note}</span>}
         </li>
       ))}
@@ -96,6 +106,7 @@ export default function SiteStats({ initial }: { initial: SiteStatsData }) {
   const [progress, setProgress] = useState(1);
   const ref = useRef<HTMLElement>(null);
   const hasData = !!data.visitors?.length || data.content.length > 0;
+  const { t } = useUi();
 
   // Хамгийн сүүлийн (өдөрт 1 удаа кэшлэгдсэн) тоо. Хоосон хариугаар (Contentful түр алдаа) байгаа тоог
   // дарахгүй. Server HTML хоосон ирсэн хуудсанд (build үеийн 429) хэсэг эндээс нөхөгдөнө.
@@ -152,7 +163,7 @@ export default function SiteStats({ initial }: { initial: SiteStatsData }) {
   return (
     // Сайтын хамгийн бараан ногоон (#14532d, Tailwind green-900), footer-ийн бараан хэсгийн шууд дээр.
     // Ялгарал (WCAG AA): цагаан 9.1:1, шошгоны #C0DD97 6.1:1.
-    <section ref={ref} aria-label="Сайтын статистик" data-site-stats className="bg-[#14532d] text-white">
+    <section ref={ref} aria-label={t('stats.aria')} data-site-stats className="bg-[#14532d] text-white">
       <div className="px-4 py-10 mx-auto max-w-6xl sm:px-10 md:py-12 lg:px-16">
         {visitors && visitors.length > 0 && (
           <>

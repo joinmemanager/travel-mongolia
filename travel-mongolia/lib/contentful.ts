@@ -108,7 +108,9 @@ async function getEntries(query: Query = {}): Promise<any> {
   // Хуудасны хэл (/en/... хуудас setRequestLocale('en') дуудсан бол), эс бөгөөс mn
   const locale = CMS_SOURCE === 'contentful' ? 'mn' : (query.locale as string) || getRequestLocale();
   // Contentful горимд кэшийн түлхүүр хуучнаараа (deploy-ийн дараа Data Cache хоосрохгүй)
-  const keyParts = CMS_SOURCE === 'contentful' ? ['contentful', 'cda'] : ['contentful', CMS_SOURCE, locale];
+  // Payload: 'l2' (2026-12-01) — 893 англи орчуулгыг CLI-аас нийтэлсэн (hook-гүй) тул хуучин кэшид publishedLocales
+  // хоосон хэвээр байх байсан (hreflang, /en/ хуудас, sitemap). Түлхүүр солигдсоноор deploy-ийн дараа шинээр уншина.
+  const keyParts = CMS_SOURCE === 'contentful' ? ['contentful', 'cda'] : ['contentful', CMS_SOURCE, 'l2', locale];
   // Preview: ноорог засвар webhook/hook-гүй тул кэшлэхгүй (preview-д цөөн хүн ордог)
   let fetched: any;
   const run = () => fetchRaw(query, locale).then((d) => (fetched = d));

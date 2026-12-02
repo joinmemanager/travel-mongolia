@@ -18,6 +18,7 @@ import { metadata as siteMetadata } from '@/app/(site)/layout';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/components/LanguageContext';
 import Navbar from '@/components/Navbar';
+import SiteStatsSection from '@/components/SiteStatsSection';
 import { UiLangProvider } from '@/components/useSiteLang';
 import { siteFont } from '@/lib/fonts';
 import { LOCALES, localeByPrefix } from '@/lib/i18n/locales';
@@ -53,7 +54,8 @@ export default async function LangRootLayout({ children, params }: { children: R
           <UiLangProvider lang={l.code}>
             <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
             {children}
-            {/* Footer-ийн дээрх статистик (SiteStatsSection) энд байхгүй: шошгууд зөвхөн монгол (lib/siteStats.ts) */}
+            {/* Footer-ийн дээрх статистик: шошгууд lib/i18n/ui.ts-ийн stats.* (UiLangProvider-ийн хэлээр) */}
+            <SiteStatsSection />
             <Footer
               groups={visibleSections(FOOTER_NAVIGATION, preview)}
               legal={visibleItems(FOOTER_LEGAL, preview)}

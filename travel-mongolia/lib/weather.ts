@@ -22,6 +22,23 @@ export function symbolToText(symbol: string): string {
   return 'Тодорхойгүй';
 }
 
+// Англи хувилбар (/en/... хуудас, components/WeatherWidget)
+export function symbolToTextEn(symbol: string): string {
+  const s = base(symbol);
+  if (s.includes('thunder')) return 'Thunderstorms';
+  if (s === 'clearsky') return 'Clear sky';
+  if (s === 'fair') return 'Fair';
+  if (s === 'partlycloudy') return 'Partly cloudy';
+  if (s === 'cloudy') return 'Cloudy';
+  if (s === 'fog') return 'Fog';
+  if (s.includes('sleet')) return 'Sleet';
+  if (s.includes('snowshowers')) return 'Snow showers';
+  if (s.includes('snow')) return s.startsWith('heavy') ? 'Heavy snow' : 'Snow';
+  if (s.includes('rainshowers')) return 'Rain showers';
+  if (s.includes('rain')) return s.startsWith('heavy') ? 'Heavy rain' : 'Rain';
+  return 'Unknown';
+}
+
 export function symbolToEmoji(symbol: string): string {
   const s = base(symbol);
   const night = symbol.endsWith('_night');

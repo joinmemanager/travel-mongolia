@@ -210,7 +210,16 @@ export const media: CollectionConfig = {
     staticDir: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.payload-media'),
     mimeTypes: ['image/*'],
     focalPoint: true,
-    adminThumbnail: 'w480',
+    // Admin-ий жагсаалт, rich text-ийн embed зурагт харагдах жижиг зураг. R2-тэй үед R2-ийн public URL-ыг шууд
+    // (2026-12-01): 'w480' гэж нэрээр өгөхөд Payload /api/media/file/…-w480.webp гэж тооцдог, харин R2-д
+    // disablePayloadAccessControl тул тэр endpoint ажиллахгүй → admin зургийн оронд файлын (цаасны) дүрс харуулж
+    // байв. R2-гүй (локал) үед null → admin нь doc.url-ийг (локал /api/media/file/…) ашиглана. Сайтад нөлөөгүй.
+    adminThumbnail: ({ doc }: { doc: Record<string, any> }) => {
+      const base = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+      const file = doc?.sizes?.w480?.filename || doc?.filename;
+      if (!base || !process.env.R2_BUCKET || !file) return null;
+      return `${base}/${doc?.prefix ?? 'media'}/${file}`;
+    },
     imageSizes: MEDIA_WIDTHS.map((w) => ({
       name: `w${w}`,
       width: w,

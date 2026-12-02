@@ -41,7 +41,19 @@ export function splitLocalePath(pathname: string): { code: LocaleCode; path: str
 
 // [lang] хувилбартай route-ууд (app/(site)/[lang]/...). Шинэ route-ийн орчуулгыг нэмэхдээ энд бүртгэнэ.
 // Жагсаалтад байхгүй хуудас руу орчуулгын хуудаснаас холбоос өгөхөд монгол хувилбар руу нь заана (404 болохгүй).
-export const LOCALIZED_ROUTES: RegExp[] = [/^\/province\/[^/#?]+\/[^/#?]+(?:[#?].*)?$/];
+// Орчуулга нь нийтлэгдээгүй хуудас /en/... дээр монгол хувилбар руу 307 (lib/i18n/page.ts requireTranslation).
+const TAIL = '(?:[#?].*)?$';
+export const LOCALIZED_ROUTES: RegExp[] = [
+  new RegExp(`^/province/[^/#?]+/[^/#?]+${TAIL}`),
+  new RegExp(`^/destination/heritage/place/[^/#?]+${TAIL}`),
+  new RegExp(`^/destination/landscapes/[^/#?]+${TAIL}`),
+  new RegExp(`^/destination/protected/[^/#?]+${TAIL}`),
+  new RegExp(`^/things-to-do/(?:museums|wellness)/[^/#?]+${TAIL}`),
+  // /destination/<slug|ID> (app/(site)/destination/[id]) — ижил түвшний статик хуудсуудыг (region, map…) оруулахгүй
+  new RegExp(
+    `^/destination/(?!(?:heritage|landscapes|map|national-parks|natural-monuments|nature-reserves|protected|region|routes|strictly-protected)(?:[/#?]|$))[^/#?]+${TAIL}`
+  ),
+];
 
 export function localizedHref(path: string, code: string): string {
   if (code === DEFAULT_LOCALE || !LOCALIZED_ROUTES.some((r) => r.test(path))) return path;
