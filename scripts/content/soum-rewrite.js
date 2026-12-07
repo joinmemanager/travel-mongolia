@@ -54,7 +54,7 @@ const lc = (t) => {
 };
 
 // «Матад сум» → «Матад сумын», «Сонгинохайрхан дүүрэг» → «Сонгинохайрхан дүүргийн»
-const genitive = (label) => label.replace(/ сум$/, ' сумын').replace(/ дүүрэг$/, ' дүүргийн').replace(/ хот$/, ' хотын');
+const genitive = (label) => label.replace(/ сум$/, ' сумын').replace(/ дүүрэг$/, ' дүүргийн').replace(/ хот$/, ' хотын').replace(/ тосгон$/, ' тосгоны');
 
 function questionize(body, label) {
   const used = new Set();
@@ -103,14 +103,24 @@ if (mode === 'build') {
     const c = cfg[e.id];
     if (!c) { problems.push(`${e.id}: config алга`); continue; }
     const title = e.fields.find((f) => f.id === 'title').value.trim();
-    const label = title; // «Матад сум», «Сонгинохайрхан дүүрэг»
-    const f = facts(c.aimag, c.nso);
+    // «Матад сум», «Сонгинохайрхан дүүрэг»; c.label — гарчгийг засах үед (жишээ нь «Хатгал сум» → «Хатгал тосгон»)
+    const label = c.label || title;
+    // c.noNso: ҮСХ-д тусдаа мөргүй (тосгон) — ҮСХ-ны хэсэг, ҮСХ-ны FAQ, эх сурвалжийн жагсаалтгүй; FAQ нь зөвхөн c.faq
+    const f = c.noNso ? {} : facts(c.aimag, c.nso);
     let body = e.fields.find((x) => x.id === 'body').value;
     for (const [from, to] of c.rep || []) {
       if (!body.includes(from)) problems.push(`${e.id}: ОЛДСОНГҮЙ «${from.slice(0, 60)}»`);
       body = body.split(from).join(to.replace(/\{(\w+)\}/g, (_, k) => f[k]));
     }
     body = questionize(body, label);
+    if (c.noNso) {
+      const faqMd = (c.faq || []).map(([q, a]) => `### ${q}\n\n${a}`).join('\n\n');
+      if (faqMd) body = `${body.trimEnd()}\n\n## Түгээмэл асуулт\n\n${faqMd}`;
+      const fields = [{ id: 'body', kind: 'richText', value: body.trimEnd() }];
+      for (const [fid, val] of Object.entries(c.fields || {})) fields.push({ id: fid, kind: fid === 'seoDescription' ? 'textarea' : 'text', value: val });
+      out.push(serializeEntry({ id: e.id, type: 'soum', url: c.url || '', fields }));
+      continue;
+    }
     const unit = /дүүрэг/.test(title) ? 'хороо' : 'баг';
     const where = /дүүрэг/.test(title) ? 'дүүрэгт' : / хот$/.test(title) ? 'хотод' : 'сумд';
     let sec = `## ${label} хэдэн хүн амтай${c.noLivestock ? ' вэ?' : ', хэдэн малтай вэ?'}\n\n2025 оны байдлаар ${label.replace(/ (сум|дүүрэг|хот)$/, '')} ${where} ${f.hh} өрхийн ${f.pop} хүн амьдардаг бөгөөд ${f.bags} ${unit}тай (ҮСХ).`;
