@@ -1,11 +1,17 @@
 // Аймгийн хуудасны мэдээллийн туузны статик өгөгдөл (Contentful-ийн center/population/area
 // талбар хоосон үед ашиглана). Утга байхгүй (undefined) мөр хуудсанд харагдахгүй.
 //
-// Эх сурвалж (2026-10-15-нд шалгав):
-//  - area (км²), population: Wikipedia «Provinces of Mongolia» хүснэгт — талбай нь «Mongolia Landuse
-//    Annual Report 2007», хүн ам нь ҮСХ-ны «2020 Population and Housing Census, table 2.5».
-//  - center: мөн хүснэгтийн «Capital» багана (Хэнтийн төв Өндөрхааныг 2013 онд Чингис хот болгосон).
-//  - soums: Wikipedia «Districts of Mongolia» (аймаг бүрийн сумын тоо; Баян-Өлгий 13 сум + 1 тосгон).
+// Эх сурвалж:
+//  - population: ҮСХ, 2025 оны байдлаар оршин суугаа хүн ам (DT_NSO_0300_004V5, 2026-12-01-нд API-аар
+//    татав) https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__1_Population,%20household/DT_NSO_0300_004V5.px/
+//  - soums: ҮСХ, 2025 оны сумын тоо (DT_NSO_0100_001V1, 2026-12-01)
+//    https://data.1212.mn/pxweb/mn/NSO/NSO__Population,%20household__5_Adminstrative%20units,%20territory/DT_NSO_0100_001V1.px/
+//  - area (км²): «Mongolia Landuse Annual Report 2007»-ын нарийвчилсан утга (Wikipedia «Provinces of
+//    Mongolia»-аар). 22 утга бүгд ҮСХ-ны 2025 оны нутаг дэвсгэрийн хэмжээтэй (DT_NSO_0100_001V1, 0.1 мянган
+//    км²-ийн нарийвчлалтай) таарсныг 2026-12-01-нд тулгав. ҮСХ-ны бөөрөнхий тоо жижиг аймагт (Орхон 0.8)
+//    хэт ойролцоо тул нарийвчилсныг үлдээв.
+//  - center: Wikipedia «Provinces of Mongolia»-ийн «Capital» багана (Хэнтийн төв Өндөрхааныг 2013 онд Чингис
+//    хот болгосон).
 //  - distanceFromUb (км): touristinfocenter.mn-ийн аймгийн нийтлэл (TIC, 1-р багцаар Contentful-д
 //    орсон текст). Нийтлэлд заагаагүй (Дархан-Уул, Сэлэнгэ, Хөвсгөл) болон эргэлзээтэй (Увс: Ховдтой
 //    ижил 1425 км гэж бичсэн) утгыг оруулаагүй.
@@ -33,31 +39,31 @@ export interface ProvinceFacts {
   coords?: [number, number];
 }
 
-export const POPULATION_YEAR = 2020;
+export const POPULATION_YEAR = 2025;
 
 export const PROVINCE_FACTS: Record<string, ProvinceFacts> = {
-  arkhangai: { name: 'Архангай', hero: 'gerCamp', center: 'Цэцэрлэг', area: 55314, population: 94994, distanceFromUb: 521, soums: 19, elevation: 1990, coords: [47.475, 101.454] },
-  'bayan-ulgii': { name: 'Баян-Өлгий', hero: 'eagleHunter', center: 'Өлгий', area: 45705, population: 108530, distanceFromUb: 1636, soums: 13, elevation: 2500, coords: [48.968, 89.962] },
-  bayankhongor: { name: 'Баянхонгор', hero: 'camels', center: 'Баянхонгор', area: 115978, population: 88672, distanceFromUb: 630, soums: 20, elevation: 1810, coords: [46.194, 100.718] },
-  bulgan: { name: 'Булган', hero: 'herderBoy', center: 'Булган', area: 48733, population: 62089, distanceFromUb: 318, soums: 16, elevation: 1340, coords: [48.812, 103.535] },
-  'darkhan-uul': { name: 'Дархан-Уул', hero: 'gerStars', center: 'Дархан', area: 3275, population: 107018, soums: 4, elevation: 950, coords: [49.486, 105.923] },
-  dornod: { name: 'Дорнод', hero: 'herderBoy', center: 'Чойбалсан', area: 123597, population: 82054, distanceFromUb: 655, soums: 14, elevation: 800, coords: [48.067, 114.536] },
-  dornogov: { name: 'Дорноговь', hero: 'redCliffs', center: 'Сайншанд', area: 109472, population: 71014, distanceFromUb: 463, soums: 14, elevation: 1040, coords: [44.892, 110.14] },
-  dundgov: { name: 'Дундговь', hero: 'camels', center: 'Мандалговь', area: 74690, population: 47104, distanceFromUb: 260, soums: 15, elevation: 1300, coords: [45.763, 106.271] },
-  'gov-altai': { name: 'Говь-Алтай', hero: 'herdSnow', center: 'Алтай', area: 141448, population: 57748, distanceFromUb: 1001, soums: 18, elevation: 1710, coords: [46.372, 96.258] },
-  govsumber: { name: 'Говьсүмбэр', hero: 'gerStars', center: 'Чойр', area: 5542, population: 17928, distanceFromUb: 223, soums: 3, elevation: 1380, coords: [46.361, 108.361] },
-  khentii: { name: 'Хэнтий', hero: 'whiteHorse', center: 'Чингис', area: 80325, population: 77957, distanceFromUb: 330, soums: 17, elevation: 1280, coords: [47.32, 110.656] },
-  khovd: { name: 'Ховд', hero: 'herdSnow', center: 'Ховд', area: 76060, population: 89712, distanceFromUb: 1425, soums: 17, elevation: 1820, coords: [48.006, 91.641] },
-  khuvsgul: { name: 'Хөвсгөл', hero: 'lakeGers', center: 'Мөрөн', area: 100629, population: 135095, soums: 23, elevation: 1850, coords: [49.638, 100.162] },
-  orkhon: { name: 'Орхон', hero: 'gerCamp', center: 'Эрдэнэт', area: 844, population: 107634, distanceFromUb: 381, soums: 2, elevation: 1260, coords: [49.028, 104.044] },
-  umnugov: { name: 'Өмнөговь', hero: 'redCliffs', center: 'Даланзадгад', area: 165380, population: 69187, distanceFromUb: 553, soums: 15, elevation: 1340, coords: [43.571, 104.425] },
-  uvurkhangai: { name: 'Өвөрхангай', hero: 'whiteHorse', center: 'Арвайхээр', area: 62895, population: 116732, distanceFromUb: 430, soums: 19, elevation: 1700, coords: [46.267, 102.775] },
-  selenge: { name: 'Сэлэнгэ', hero: 'gerCamp', center: 'Сүхбаатар', area: 41153, population: 110110, soums: 17, elevation: 1040, coords: [50.231, 106.208] },
-  sukhbaatar: { name: 'Сүхбаатар', hero: 'herderBoy', center: 'Баруун-Урт', area: 82287, population: 63182, distanceFromUb: 560, soums: 13, elevation: 1080, coords: [46.681, 113.28] },
-  tuv: { name: 'Төв', hero: 'chinggisStatue', center: 'Зуунмод', area: 74042, population: 94250, distanceFromUb: 43, soums: 27, elevation: 1440, coords: [47.707, 106.953] },
-  uvs: { name: 'Увс', hero: 'lakeGers', center: 'Улаангом', area: 69585, population: 83223, soums: 19, elevation: 1440, coords: [49.981, 92.067] },
-  zavkhan: { name: 'Завхан', hero: 'whiteHorse', center: 'Улиастай', area: 82456, population: 72823, distanceFromUb: 984, soums: 24, elevation: 1960, coords: [47.742, 96.844] },
-  ulaanbaatar: { name: 'Улаанбаатар', hero: 'chinggisStatue', area: 4704, population: 1539810, elevation: 1540, coords: [47.918, 106.917] },
+  arkhangai: { name: 'Архангай', hero: 'gerCamp', center: 'Цэцэрлэг', area: 55314, population: 91138, distanceFromUb: 521, soums: 19, elevation: 1990, coords: [47.475, 101.454] },
+  'bayan-ulgii': { name: 'Баян-Өлгий', hero: 'eagleHunter', center: 'Өлгий', area: 45705, population: 109038, distanceFromUb: 1636, soums: 13, elevation: 2500, coords: [48.968, 89.962] },
+  bayankhongor: { name: 'Баянхонгор', hero: 'camels', center: 'Баянхонгор', area: 115978, population: 87974, distanceFromUb: 630, soums: 20, elevation: 1810, coords: [46.194, 100.718] },
+  bulgan: { name: 'Булган', hero: 'herderBoy', center: 'Булган', area: 48733, population: 59110, distanceFromUb: 318, soums: 16, elevation: 1340, coords: [48.812, 103.535] },
+  'darkhan-uul': { name: 'Дархан-Уул', hero: 'gerStars', center: 'Дархан', area: 3275, population: 105122, soums: 4, elevation: 950, coords: [49.486, 105.923] },
+  dornod: { name: 'Дорнод', hero: 'herderBoy', center: 'Чойбалсан', area: 123597, population: 83859, distanceFromUb: 655, soums: 14, elevation: 800, coords: [48.067, 114.536] },
+  dornogov: { name: 'Дорноговь', hero: 'redCliffs', center: 'Сайншанд', area: 109472, population: 73970, distanceFromUb: 463, soums: 14, elevation: 1040, coords: [44.892, 110.14] },
+  dundgov: { name: 'Дундговь', hero: 'camels', center: 'Мандалговь', area: 74690, population: 45877, distanceFromUb: 260, soums: 15, elevation: 1300, coords: [45.763, 106.271] },
+  'gov-altai': { name: 'Говь-Алтай', hero: 'herdSnow', center: 'Алтай', area: 141448, population: 56091, distanceFromUb: 1001, soums: 18, elevation: 1710, coords: [46.372, 96.258] },
+  govsumber: { name: 'Говьсүмбэр', hero: 'gerStars', center: 'Чойр', area: 5542, population: 18107, distanceFromUb: 223, soums: 3, elevation: 1380, coords: [46.361, 108.361] },
+  khentii: { name: 'Хэнтий', hero: 'whiteHorse', center: 'Чингис', area: 80325, population: 78792, distanceFromUb: 330, soums: 18, elevation: 1280, coords: [47.32, 110.656] },
+  khovd: { name: 'Ховд', hero: 'herdSnow', center: 'Ховд', area: 76060, population: 89966, distanceFromUb: 1425, soums: 17, elevation: 1820, coords: [48.006, 91.641] },
+  khuvsgul: { name: 'Хөвсгөл', hero: 'lakeGers', center: 'Мөрөн', area: 100629, population: 135600, soums: 23, elevation: 1850, coords: [49.638, 100.162] },
+  orkhon: { name: 'Орхон', hero: 'gerCamp', center: 'Эрдэнэт', area: 844, population: 106356, distanceFromUb: 381, soums: 2, elevation: 1260, coords: [49.028, 104.044] },
+  umnugov: { name: 'Өмнөговь', hero: 'redCliffs', center: 'Даланзадгад', area: 165380, population: 80005, distanceFromUb: 553, soums: 15, elevation: 1340, coords: [43.571, 104.425] },
+  uvurkhangai: { name: 'Өвөрхангай', hero: 'whiteHorse', center: 'Арвайхээр', area: 62895, population: 113486, distanceFromUb: 430, soums: 19, elevation: 1700, coords: [46.267, 102.775] },
+  selenge: { name: 'Сэлэнгэ', hero: 'gerCamp', center: 'Сүхбаатар', area: 41153, population: 103831, soums: 17, elevation: 1040, coords: [50.231, 106.208] },
+  sukhbaatar: { name: 'Сүхбаатар', hero: 'herderBoy', center: 'Баруун-Урт', area: 82287, population: 66441, distanceFromUb: 560, soums: 13, elevation: 1080, coords: [46.681, 113.28] },
+  tuv: { name: 'Төв', hero: 'chinggisStatue', center: 'Зуунмод', area: 74042, population: 92948, distanceFromUb: 43, soums: 27, elevation: 1440, coords: [47.707, 106.953] },
+  uvs: { name: 'Увс', hero: 'lakeGers', center: 'Улаангом', area: 69585, population: 84140, soums: 19, elevation: 1440, coords: [49.981, 92.067] },
+  zavkhan: { name: 'Завхан', hero: 'whiteHorse', center: 'Улиастай', area: 82456, population: 70032, distanceFromUb: 984, soums: 24, elevation: 1960, coords: [47.742, 96.844] },
+  ulaanbaatar: { name: 'Улаанбаатар', hero: 'chinggisStatue', area: 4704, population: 1673279, elevation: 1540, coords: [47.918, 106.917] },
 };
 
 // Аймгийн нэрийн өөр латин бичлэгүүд → сайтын slug. /province/<өөр бичлэг> хаягаар (жишээ нь Google,
