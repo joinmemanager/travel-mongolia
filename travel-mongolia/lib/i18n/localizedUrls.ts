@@ -1,5 +1,5 @@
 import { CMS_SOURCE } from '@/lib/contentful';
-import { contentfulEntries } from '@/lib/contentfulAll';
+import { sitemapEntries } from '@/lib/contentfulAll';
 import { entryKey } from '@/lib/entries';
 import { isUnpublishedPage } from '@/lib/navigation';
 import { isThinContent } from '@/lib/seo';
@@ -8,7 +8,7 @@ import { CATEGORY_INFO, type PlaceCategory } from '@/lib/tourismPlaces';
 // Орчуулга НИЙТЛЭГДСЭН (publishedLocales) хуудсуудын монгол зам + хэлүүд: /sitemap.xml-ийн /en/... мөрүүд ба
 // /sitemaps/<хэл>.xml (app/sitemaps/[file]/route.ts). [lang] хувилбартай route бүр (lib/i18n/locales.ts
 // LOCALIZED_ROUTES) энд байна; шинэ route нэмэхэд энд нэмнэ. app/sitemap.ts-ийн монгол мөрүүдтэй ижил шүүлтүүр
-// (богино/noindex, ownPage, нийтлэгдээгүй хэсэг). contentfulEntries нь sitemap.ts-тэй ижил query тул нэмэлт
+// (богино/noindex, ownPage, нийтлэгдээгүй хэсэг). sitemapEntries нь sitemap.ts-тэй ижил query тул нэмэлт
 // хүсэлтгүй (Data Cache).
 export interface LocalizedUrl {
   path: string;
@@ -22,10 +22,10 @@ export async function localizedUrls(): Promise<LocalizedUrl[]> {
   // Contentful горимд publishedLocales байхгүй — хүсэлт явуулахгүй
   if (CMS_SOURCE === 'contentful') return [];
   const [soums, heritage, places, destinations] = await Promise.all([
-    contentfulEntries('soum'),
-    contentfulEntries('heritagePlace'),
-    contentfulEntries('place'),
-    contentfulEntries('destination'),
+    sitemapEntries('soum'),
+    sitemapEntries('heritagePlace'),
+    sitemapEntries('place'),
+    sitemapEntries('destination'),
   ]);
   const out: { path: string; e: any }[] = [
     ...soums

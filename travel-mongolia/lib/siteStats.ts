@@ -1,15 +1,16 @@
 import { unstable_cache } from 'next/cache';
 
 import sitemap from '@/app/sitemap';
-import { contentfulEntries } from '@/lib/contentfulAll';
+import { CMS_SOURCE } from '@/lib/contentful';
+import { contentfulEntries, sitemapEntries } from '@/lib/contentfulAll';
 import { Ga4Error, fetchGa4Visitors, ga4Configured, type Ga4ErrorCode } from '@/lib/ga4';
 import { SITE_LANGUAGES } from '@/lib/languages';
 import { roundedCount, type SiteStatsData, type StatItem } from '@/lib/statsFormat';
 
 // Footer-ийн дээрх статистик (components/SiteStats.tsx).
 // Зочид: GA4 Data API (lib/ga4.ts). Тохируулаагүй бол мөр бүхэлдээ харагдахгүй, ямар ч тоо зохиохгүй.
-// Агуулга: app/sitemap.ts-тэй ижил Contentful query-уудаас (lib/contentfulAll.ts, Data Cache-ийг хуваалцана)
-// тоолно, Contentful руу нэмэлт хүсэлт явахгүй. Бүгдийг өдөрт 1 удаа кэшилнэ.
+// Агуулга: app/sitemap.ts-тэй ижил хөнгөн query-уудаас (lib/contentfulAll.ts sitemapEntries, Data Cache-ийг
+// хуваалцана) тоолно, зургийг COUNT-оор. Бүгдийг өдөрт 1 удаа кэшилнэ.
 
 // touristinfocenter.mn-ийн (2015 оноос) нийт зочдын бодит тоо. Эзэмшигч баталгаатай тоо өгвөл энд
 // оруулна: «Нийт зочин»-д нэмэгдэж, доор нь «2015 оноос хойш (TIC-ийн түүхтэй)» гэж гарна. null = ашиглахгүй.
@@ -19,12 +20,25 @@ const DAY = 86400;
 // Нийслэлийн дүүргүүд нь `soum` төрлийн entry, `ulaanbaatar` province-д харьяалагдана (CLAUDE.md)
 const CAPITAL = 'ulaanbaatar';
 
-// app/sitemap.ts-ийн query-уудтай яг ижил (кэшийн түлхүүр нь query)
-const SITEMAP_TYPES: [string, Record<string, unknown>?][] = [
+// Зургийн тоо. Payload: media-гийн COUNT (lib/cms/payloadSource.ts). Contentful/snapshot (нөөц горим): өмнөх шигээ
+// төрлүүдийн бүх entry-ийн холбогдсон asset-уудыг тоолно (тэр горимд Neon руу хүсэлт явахгүй).
+const LEGACY_ASSET_TYPES: [string, Record<string, unknown>?][] = [
   ['heritagePlace'], ['heritageCategory'], ['province'], ['recommendation'], ['destination'], ['story'],
   ['soum'], ['historyArticle'], ['place'], ['species'], ['event'], ['cultureArticle'],
   ['localProvider', { 'fields.providerType': 'accommodation' }],
 ];
+
+async function imageCount(): Promise<number> {
+  if (CMS_SOURCE === 'payload') {
+    const { payloadImageCount } = await import('@/lib/cms/payloadSource');
+    return payloadImageCount();
+  }
+  const lists = await Promise.all(LEGACY_ASSET_TYPES.map(([type, query]) => contentfulEntries(type, query)));
+  const assets = new Set<string>();
+  const seen = new Set<object>();
+  for (const list of lists) for (const e of list) collectAssets(e.fields, assets, seen);
+  return assets.size;
+}
 
 // Entry-үүдийн талбаруудад (зураг, gallery, rich text-ийн шигтгээ) холбогдсон давхардаагүй Asset-ууд
 function collectAssets(node: unknown, ids: Set<string>, seen: Set<object>) {
@@ -39,22 +53,21 @@ function collectAssets(node: unknown, ids: Set<string>, seen: Set<object>) {
 }
 
 async function contentStats(): Promise<StatItem[]> {
-  const [pages, ...lists] = await Promise.all([
+  // sitemap()-тэй ижил хөнгөн query (sitemapEntries) тул Data Cache-ийг хуваалцана
+  const [pages, provinceList, soumList, images] = await Promise.all([
     sitemap(),
-    ...SITEMAP_TYPES.map(([type, query]) => contentfulEntries(type, query)),
+    sitemapEntries('province'),
+    sitemapEntries('soum'),
+    imageCount(),
   ]);
-  const byType = Object.fromEntries(SITEMAP_TYPES.map(([type], i) => [type, lists[i] as any[]]));
-  const provinces = byType.province.filter((e) => e.fields?.slug !== CAPITAL).length;
-  const soums = byType.soum.filter((e) => e.fields?.province?.fields?.slug !== CAPITAL).length;
-  const assets = new Set<string>();
-  const seen = new Set<object>();
-  for (const list of lists) for (const e of list as any[]) collectAssets(e.fields, assets, seen);
+  const provinces = provinceList.filter((e) => e.fields?.slug !== CAPITAL).length;
+  const soums = soumList.filter((e) => e.fields?.province?.fields?.slug !== CAPITAL).length;
 
   return [
     roundedCount('provinces', 'Аймаг', provinces),
     roundedCount('soums', 'Сум', soums),
     roundedCount('pages', 'Хуудас', (pages as unknown[]).length),
-    roundedCount('images', 'Зураг', assets.size),
+    roundedCount('images', 'Зураг', images),
     { key: 'languages', label: 'Хэл', value: SITE_LANGUAGES.length },
   ].filter((s) => s.value > 0);
 }
@@ -75,7 +88,8 @@ async function visitorStats(): Promise<StatItem[] | null> {
 
 // Алдаа гарвал кэшлэхгүй (unstable_cache дотор throw), тухайн хэсгийг харуулахгүй
 // v2: StatItem.raw (бүхэлдээгүй тоо, /about-us) нэмэгдсэн тул хуучин кэшээс уншихгүй
-const cachedContent = unstable_cache(contentStats, ['site-stats', 'content-v2'], { revalidate: DAY });
+// v3 (2026-12-07): зургийн тоо media-гийн COUNT болсон
+const cachedContent = unstable_cache(contentStats, ['site-stats', 'content-v3'], { revalidate: DAY });
 // Түлхүүрт GA4 тохируулсан эсэх: env нэмсний дараах deploy-д хуучин null кэшээс уншихгүй
 // Алдаа (throw) кэшлэгдэхгүй. v2: 2026-11-24-нөөс өмнөх оролдлогын кэштэй холилдохгүй.
 const cachedVisitors = unstable_cache(visitorStats, ['site-stats', 'visitors', 'ga4-v2'], { revalidate: DAY });
