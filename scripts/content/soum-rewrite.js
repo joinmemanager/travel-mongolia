@@ -54,7 +54,7 @@ const lc = (t) => {
 };
 
 // «Матад сум» → «Матад сумын», «Сонгинохайрхан дүүрэг» → «Сонгинохайрхан дүүргийн»
-const genitive = (label) => label.replace(/ сум$/, ' сумын').replace(/ дүүрэг$/, ' дүүргийн');
+const genitive = (label) => label.replace(/ сум$/, ' сумын').replace(/ дүүрэг$/, ' дүүргийн').replace(/ хот$/, ' хотын');
 
 function questionize(body, label) {
   const used = new Set();
@@ -112,8 +112,8 @@ if (mode === 'build') {
     }
     body = questionize(body, label);
     const unit = /дүүрэг/.test(title) ? 'хороо' : 'баг';
-    const where = /дүүрэг/.test(title) ? 'дүүрэгт' : 'сумд';
-    let sec = `## ${label} хэдэн хүн амтай${c.noLivestock ? ' вэ?' : ', хэдэн малтай вэ?'}\n\n2025 оны байдлаар ${label.replace(/ (сум|дүүрэг)$/, '')} ${where} ${f.hh} өрхийн ${f.pop} хүн амьдардаг бөгөөд ${f.bags} ${unit}тай (ҮСХ).`;
+    const where = /дүүрэг/.test(title) ? 'дүүрэгт' : / хот$/.test(title) ? 'хотод' : 'сумд';
+    let sec = `## ${label} хэдэн хүн амтай${c.noLivestock ? ' вэ?' : ', хэдэн малтай вэ?'}\n\n2025 оны байдлаар ${label.replace(/ (сум|дүүрэг|хот)$/, '')} ${where} ${f.hh} өрхийн ${f.pop} хүн амьдардаг бөгөөд ${f.bags} ${unit}тай (ҮСХ).`;
     if (!c.noLivestock) sec += ` 2025 оны мал тооллогоор ${f.total} толгой малтай: адуу ${f.adu}, үхэр ${f.ukh}, тэмээ ${f.tem}, хонь ${f.khon}, ямаа ${f.yam} (ҮСХ).`;
     const faqItems = [
       ...(c.faq || []),
