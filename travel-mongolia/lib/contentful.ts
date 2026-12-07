@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache';
 
 import { getRequestLocale } from '@/lib/i18n/requestLocale';
 import { isPreviewEnv } from '@/lib/navigation';
+import { richTextToPlain, THIN_CONTENT_WORDS } from '@/lib/seo';
 
 // Агуулгын эх үүсвэр (2026-11-12, docs/plan/payload-migration.md):
 //   CMS_SOURCE=contentful (анхдагч, production өнөөдөр) | payload (Payload CMS, Local API) | snapshot (локал экспорт)
@@ -73,14 +74,14 @@ export function rethrowOutage(err: unknown): void {
 
 type Query = Record<string, any>;
 
-async function fetchRaw(query: Query, locale: string) {
+async function fetchRaw(query: Query, locale: string, excerpt: string[] = []) {
   if (CMS_SOURCE === 'payload') {
     const { payloadGetEntries } = await import('@/lib/cms/payloadSource');
     // Тасарсан холболт (ECONNRESET г.м.) нэг удаа шинэ холболтоор дахин оролдоно; бодит тасалдал outage болж,
     // ISR өмнөх сайн хуудсаа харуулсаар байна.
     for (let attempt = 1; ; attempt++) {
       try {
-        return JSON.parse(JSON.stringify(await payloadGetEntries(query, { locale, draft: contentfulPreview })));
+        return JSON.parse(JSON.stringify(await payloadGetEntries(query, { locale, draft: contentfulPreview, excerpt })));
       } catch (err: any) {
         const transient = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|Connection terminated|terminating connection/i.test(
           `${err?.message} ${err?.cause?.message} ${err?.cause?.cause?.message}`
@@ -104,7 +105,30 @@ async function fetchRaw(query: Query, locale: string) {
   }
 }
 
+// `_excerpt` (энэ модулийн дотоод сонголт, эх үүсвэр рүү дамжихгүй): жагсаасан талбаруудыг (rich text эсвэл текст)
+// эхний THIN_CONTENT_WORDS үгээр нь орлуулна. Sitemap/siteStats-ийн жагсаалтуудад body зөвхөн isThinContent-д
+// хэрэгтэй: товчилсон хариу isThinContent-д ижил үр дүн өгнө, харин Data Cache-д 2 MB-аас бага болж хадгалагдана
+// (өмнө нь story/place/soum-ийн бүтэн жагсаалт 2 MB-аас хэтэрч кэшлэгддэггүй, дуудлага бүрт Neon-оос дахин
+// татагддаг байв — 2026-12-07, Neon-ий network transfer).
+function excerptOf(v: any): any {
+  if (v == null) return v;
+  const words = richTextToPlain(v).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).slice(0, THIN_CONTENT_WORDS).join(' ');
+  if (typeof v === 'string') return words;
+  return {
+    nodeType: 'document',
+    data: {},
+    content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: words, marks: [], data: {} }] }],
+  };
+}
+function applyExcerpt(data: any, fields: string[]) {
+  for (const item of data?.items || [])
+    for (const f of fields) if (item?.fields && f in item.fields) item.fields[f] = excerptOf(item.fields[f]);
+  return data;
+}
+
 async function getEntries(query: Query = {}): Promise<any> {
+  const { _excerpt, ...sourceQuery } = query;
+  const excerpt: string[] = Array.isArray(_excerpt) ? _excerpt : [];
   // Хуудасны хэл (/en/... хуудас setRequestLocale('en') дуудсан бол), эс бөгөөс mn
   const locale = CMS_SOURCE === 'contentful' ? 'mn' : (query.locale as string) || getRequestLocale();
   // Contentful горимд кэшийн түлхүүр хуучнаараа (deploy-ийн дараа Data Cache хоосрохгүй)
@@ -113,7 +137,7 @@ async function getEntries(query: Query = {}): Promise<any> {
   const keyParts = CMS_SOURCE === 'contentful' ? ['contentful', 'cda'] : ['contentful', CMS_SOURCE, 'l2', locale];
   // Preview: ноорог засвар webhook/hook-гүй тул кэшлэхгүй (preview-д цөөн хүн ордог)
   let fetched: any;
-  const run = () => fetchRaw(query, locale).then((d) => (fetched = d));
+  const run = () => fetchRaw(sourceQuery, locale, excerpt).then((d) => (fetched = excerpt.length ? applyExcerpt(d, excerpt) : d));
   let data: any;
   if (contentfulPreview) data = await run();
   else {

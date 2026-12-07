@@ -38,7 +38,14 @@ async function getContentfulData(): Promise<{
 }> {
   try {
     const [places, provinces] = await Promise.all([
-      client.getEntries({ content_type: 'heritagePlace', limit: 200 }),
+      // Зөвхөн хайлтад хэрэгтэй талбар, холбоосгүй (2026-12-07: select-гүй үед 3 MB, Data Cache-ийн 2 MB-аас том тул
+      // кэшлэгддэггүй байв)
+      client.getEntries({
+        content_type: 'heritagePlace',
+        select: ['sys.id', 'fields.name', 'fields.region', 'fields.slug', 'fields.description'],
+        limit: 200,
+        include: 0,
+      } as any),
       client.getEntries({ content_type: 'province', limit: 100 }),
     ]);
 
