@@ -32,14 +32,14 @@ async function loadMedia(v: any) {
   JSON.stringify(v, (k, x) => (x && x.type === 'upload' && x.value != null ? (ids.push(typeof x.value === 'object' ? x.value.id : x.value), x) : x));
   const need = [...new Set(ids)].filter((i) => !mediaCf.has(i));
   if (!need.length) return;
-  const res = await payload.find({ collection: 'media', where: { id: { in: need } }, limit: need.length, depth: 0, overrideAccess: true });
+  const res = await payload.find({ collection: 'media', where: { id: { in: need } }, limit: need.length, depth: 0, select: { contentfulId: true } as any, overrideAccess: true });
   for (const d of res.docs as any[]) mediaCf.set(d.id, d.contentfulId);
 }
 
 let done = 0;
 for (const e of entries) {
   if (only && !only.has(e.id)) continue;
-  const doc = (await payload.find({ collection: e.type as any, where: { contentfulId: { equals: e.id } }, draft: true, locale: 'mn' as any, fallbackLocale: false as any, depth: 0, limit: 1, overrideAccess: true })).docs[0] as any;
+  const doc = (await payload.find({ collection: e.type as any, where: { contentfulId: { equals: e.id } }, draft: true, locale: 'mn' as any, fallbackLocale: false as any, depth: 0, limit: 1, select: Object.fromEntries([...e.fields.map((f: any) => [f.id, true]), ['slug', true]]) as any, overrideAccess: true })).docs[0] as any;
   if (!doc) { console.log(`${e.id}: олдсонгүй — алгасав`); continue; }
   const bad: string[] = [];
   for (const f of e.fields) {
@@ -54,7 +54,7 @@ for (const e of entries) {
   // Ноорогийн mn талбаруудыг тодорхой дамжуулна (Payload нийтлэгдсэн хувилбар дээр суурилж ноорогийг алгасахаас сэргийлж)
   const data: Record<string, any> = { _status: 'published' };
   for (const f of e.fields) data[f.id] = doc[f.id];
-  await payload.update({ collection: e.type as any, id: doc.id, locale: 'mn' as any, data, draft: false, publishSpecificLocale: 'mn', overrideAccess: true } as any);
+  await payload.update({ collection: e.type as any, id: doc.id, locale: 'mn' as any, data, draft: false, publishSpecificLocale: 'mn', depth: 0, select: { id: true }, overrideAccess: true } as any);
   console.log(`${e.id}: mn нийтлэв`);
   await revalidateLive(e.type, e.id, doc.slug);
   done++;

@@ -36,7 +36,7 @@ const mediaCache = new Map<string, number | string | undefined>();
 async function mediaIds(ids: string[]) {
   const need = ids.filter((i) => !mediaCache.has(i));
   if (!need.length) return;
-  const res = await payload.find({ collection: 'media', where: { contentfulId: { in: need } }, limit: need.length, depth: 0, overrideAccess: true });
+  const res = await payload.find({ collection: 'media', where: { contentfulId: { in: need } }, limit: need.length, depth: 0, select: { contentfulId: true } as any, overrideAccess: true });
   for (const id of need) mediaCache.set(id, res.docs.find((d: any) => d.contentfulId === id)?.id);
 }
 
@@ -47,7 +47,7 @@ for (const e of entries) {
   if (only && !only.has(e.id)) continue;
   const schema = CF_SCHEMA[e.type];
   if (!schema) { problems.push(`${e.id}: collection алга (${e.type})`); continue; }
-  const doc = (await payload.find({ collection: e.type as any, where: { contentfulId: { equals: e.id } }, limit: 1, depth: 0, draft: true, overrideAccess: true })).docs[0];
+  const doc = (await payload.find({ collection: e.type as any, where: { contentfulId: { equals: e.id } }, limit: 1, depth: 0, draft: true, select: { contentfulId: true } as any, overrideAccess: true })).docs[0];
   if (!doc) { problems.push(`${e.type}/${e.id}: Payload-д олдсонгүй`); continue; }
   const data: Record<string, any> = {};
   for (const f of e.fields) {
@@ -71,16 +71,17 @@ if (problems.length) {
 }
 
 // 2) Бичих (mn ноорог), en хэвээр эсэхийг тулгах
-const enSnap = async (coll: string, id: any) =>
-  JSON.stringify((await payload.findByID({ collection: coll as any, id, locale: 'en' as any, fallbackLocale: false as any, draft: true, depth: 0, overrideAccess: true })) ?? null, (k, v) =>
+// Neon-ий дамжуулалтыг хэмнэх: зөвхөн бичиж буй талбаруудын en утгыг уншина (select)
+const enSnap = async (coll: string, id: any, fields: string[]) =>
+  JSON.stringify((await payload.findByID({ collection: coll as any, id, locale: 'en' as any, fallbackLocale: false as any, draft: true, depth: 0, select: Object.fromEntries(fields.map((f) => [f, true])) as any, overrideAccess: true })) ?? null, (k, v) =>
     ['updatedAt', '_status', 'createdAt'].includes(k) ? undefined : v,
   );
 let ok = 0;
 for (const { e, doc, data } of plan) {
   if (dry) { console.log(`${e.id} (payload ${doc.id}): ${Object.keys(data).join(', ')} — dry`); ok++; continue; }
-  const before = await enSnap(e.type, doc.id);
-  await payload.update({ collection: e.type as any, id: doc.id, locale: LOCALE as any, data, draft: true, overrideAccess: true, context: { skipRevalidate: true } });
-  const after = await enSnap(e.type, doc.id);
+  const before = await enSnap(e.type, doc.id, Object.keys(data));
+  await payload.update({ collection: e.type as any, id: doc.id, locale: LOCALE as any, data, draft: true, depth: 0, select: { id: true } as any, overrideAccess: true, context: { skipRevalidate: true } });
+  const after = await enSnap(e.type, doc.id, Object.keys(data));
   if (before !== after) console.log(`АЛДАА ${e.id}: en locale өөрчлөгдсөн байж магадгүй — шалгана уу`);
   console.log(`${e.id} (payload ${doc.id}): mn ноорог хадгаллаа — ${Object.keys(data).join(', ')}`);
   ok++;
