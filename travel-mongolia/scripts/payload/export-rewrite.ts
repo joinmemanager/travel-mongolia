@@ -29,7 +29,7 @@ const mediaCf = new Map<any, string>();
 async function loadMedia(ids: any[]) {
   const need = [...new Set(ids)].filter((i) => i != null && !mediaCf.has(i));
   if (!need.length) return;
-  const res = await payload.find({ collection: 'media', where: { id: { in: need } }, limit: need.length, depth: 0, overrideAccess: true });
+  const res = await payload.find({ collection: 'media', where: { id: { in: need } }, limit: need.length, depth: 0, select: { contentfulId: true } as any, overrideAccess: true });
   for (const d of res.docs as any[]) mediaCf.set(d.id, d.contentfulId);
 }
 function uploadIds(v: any, acc: any[] = []) {
@@ -40,10 +40,14 @@ function uploadIds(v: any, acc: any[] = []) {
   return acc;
 }
 
+// Neon-ий дамжуулалт хэмнэх: зөвхөн гаргах талбаруудыг уншина (select)
+const sharedFields = schema.fields.filter((f) => !f.localized && ['text', 'number'].includes(f.kind) && !['slug', 'sourceUrl'].includes(f.id));
+const select: Record<string, true> = { _status: true, publishedLocales: true };
+for (const f of [...textFields, ...sharedFields]) select[f.id] = true;
 const out: string[] = [];
 for (const cfId of idsArg.split(',')) {
   const q = (draft: boolean) =>
-    payload.find({ collection: collection as any, where: { contentfulId: { equals: cfId } }, draft, locale: 'mn' as any, depth: 0, limit: 1, overrideAccess: true });
+    payload.find({ collection: collection as any, where: { contentfulId: { equals: cfId } }, draft, locale: 'mn' as any, depth: 0, limit: 1, select: (draft ? select : Object.fromEntries(textFields.map((f) => [f.id, true]))) as any, overrideAccess: true });
   const doc = (await q(true)).docs[0] as any;
   if (!doc) {
     out.push(`<!-- ${cfId}: Payload-д олдсонгүй -->`);
