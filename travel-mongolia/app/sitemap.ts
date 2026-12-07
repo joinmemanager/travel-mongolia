@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
-// Хуудаслан татах туслах нь lib/contentfulAll.ts-д (lib/siteStats.ts-тэй ижил query, ижил кэш)
-import { contentfulEntries } from '@/lib/contentfulAll';
+// Хуудаслан татах туслах нь lib/contentfulAll.ts-д (lib/siteStats.ts, localizedUrls-тэй ижил хөнгөн query, ижил кэш)
+import { sitemapEntries } from '@/lib/contentfulAll';
 import { ACCOMMODATION_BASE, isDirectoryAccommodation } from '@/lib/accommodation';
 import { CULTURE_SECTIONS, type CultureSection } from '@/lib/cultureArticles';
 import { entryKey } from '@/lib/entries';
@@ -61,19 +61,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [places, categories, provinces, recommendations, destinations, stories, soums, historyArticles, tourismPlaces, species, events, cultureArticles, providers] =
     await Promise.all([
-      contentfulEntries('heritagePlace'),
-      contentfulEntries('heritageCategory'),
-      contentfulEntries('province'),
-      contentfulEntries('recommendation'),
-      contentfulEntries('destination'),
-      contentfulEntries('story'),
-      contentfulEntries('soum'),
-      contentfulEntries('historyArticle'),
-      contentfulEntries('place'),
-      contentfulEntries('species'),
-      contentfulEntries('event'),
-      contentfulEntries('cultureArticle'),
-      contentfulEntries('localProvider', { 'fields.providerType': 'accommodation' }),
+      sitemapEntries('heritagePlace'),
+      sitemapEntries('heritageCategory'),
+      sitemapEntries('province'),
+      sitemapEntries('recommendation'),
+      sitemapEntries('destination'),
+      sitemapEntries('story'),
+      sitemapEntries('soum'),
+      sitemapEntries('historyArticle'),
+      sitemapEntries('place'),
+      sitemapEntries('species'),
+      sitemapEntries('event'),
+      sitemapEntries('cultureArticle'),
+      sitemapEntries('localProvider'),
     ]);
 
   // Сайтын холбоосуудтай ижил хаягийг ашиглана (slug байвал slug, үгүй бол id)

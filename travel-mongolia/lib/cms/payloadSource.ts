@@ -265,6 +265,33 @@ function selectOf(select: any): Record<string, true> | undefined {
 export interface PayloadQueryOptions {
   locale: string;
   draft: boolean;
+  // Rich text талбарууд: бүтэн Lexical JSON-ийн оронд Postgres дээр гаргасан эхний текстийг (EXCERPT_CHARS) буцаана.
+  // lib/contentful.ts `_excerpt` (sitemap-ийн isThinContent). Зөвхөн нийтлэгдсэн (draft: false) үед.
+  excerpt?: string[];
+}
+
+// ----------------------------------------------------------------- rich text-ийн товч текст (Postgres талд)
+// Sitemap/siteStats-ийн жагсаалтад body зөвхөн «80-аас олон үгтэй юу» (lib/seo.ts isThinContent)-д хэрэгтэй. Lexical
+// JSON бүтнээрээ story 6 MB, place 5 MB г.м. болж Neon-оос татагддаг байв (2026-12-07). Энд текстийн зангилаануудыг
+// DB дээр нийлүүлж эхний EXCERPT_CHARS тэмдэгтийг л авна: 80 монгол үг ≈ 700 тэмдэгт тул 2 дахин илүү нөөцтэй.
+// Нийтлэгдсэн doc-ийн контент үндсэн хүснэгтэд (<collection>_locales) байна (draft нь зөвхөн _v хүснэгтэд).
+const EXCERPT_CHARS = 1500;
+const snake = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+
+async function richTextExcerpts(payload: any, collection: string, field: string, ids: (number | string)[], locale: string) {
+  const table = `${snake(collection)}_locales`;
+  const column = snake(field);
+  if (!/^[a-z_]+$/.test(table) || !/^[a-z_]+$/.test(column)) throw new Error(`excerpt: буруу нэр ${collection}.${field}`);
+  const { rows } = await payload.db.pool.query(
+    `select _parent_id as id, _locale as locale,
+       left((select string_agg(x #>> '{}', ' ') from jsonb_path_query("${column}", 'strict $.**.text') x), ${EXCERPT_CHARS}) as text
+     from "${table}" where _parent_id = any($1) and _locale = any($2)`,
+    [ids, [...new Set([locale, 'mn'])]]
+  );
+  // Тухайн хэлээр хоосон бол mn (Payload-ийн fallbackLocale-тэй ижил)
+  const out = new Map<string, string>();
+  for (const r of rows) if (r.text && (r.locale === locale || !out.has(String(r.id)))) out.set(String(r.id), r.text);
+  return out;
 }
 
 // Процесс бүрт зэрэгцээ query-ийн хязгаар (payload.config.ts-ийн pool max 5-аас бага). Footer-ийн статистик
@@ -289,7 +316,7 @@ export function payloadGetEntries(query: Query, options: PayloadQueryOptions) {
   return limited(() => getEntriesNow(query, options));
 }
 
-async function getEntriesNow(query: Query, { locale, draft }: PayloadQueryOptions) {
+async function getEntriesNow(query: Query, { locale, draft, excerpt: excerptFields = [] }: PayloadQueryOptions) {
   const collection = query.content_type as string;
   const limit = Math.min(Number(query.limit ?? 100), 1000);
   const skip = Number(query.skip ?? 0);
@@ -301,6 +328,14 @@ async function getEntriesNow(query: Query, { locale, draft }: PayloadQueryOption
   const payload = await getPayload({ config });
   const where = await buildWhere(payload, collection, query, draft);
   const aligned = skip % limit === 0;
+  const queryLocale = (query.locale as string) || locale;
+  // Товч текстийг DB дээр гаргах талбарууд: select-тэй, нийтлэгдсэн, rich text үед л (бусад үед ердийнхөөрөө)
+  const select = selectOf(query.select);
+  const sqlExcerpt =
+    select && !draft
+      ? excerptFields.filter((f) => select[f] && CF_SCHEMA[collection].fields.some((x) => x.id === f && x.kind === 'richText' && x.localized))
+      : [];
+  for (const f of sqlExcerpt) delete select![f];
   const res = await payload.find({
     collection: collection as any,
     where,
@@ -309,17 +344,24 @@ async function getEntriesNow(query: Query, { locale, draft }: PayloadQueryOption
     limit: aligned ? limit : skip + limit,
     page: aligned ? Math.floor(skip / limit) + 1 : 1,
     depth: include + 1,
-    locale: (query.locale as any) || locale,
+    locale: queryLocale as any,
     fallbackLocale: 'mn',
     draft,
     overrideAccess: true,
-    select: selectOf(query.select) as any,
+    select: select as any,
   });
   const docs = aligned ? res.docs : res.docs.slice(skip);
   await hydrateBareRelations(payload, collection, docs);
 
   const c = new Collector(locale, include);
   const items = docs.map((d: any) => c.toEntry(collection, d));
+  for (const f of sqlExcerpt) {
+    const texts = await richTextExcerpts(payload, collection, f, docs.map((d: any) => d.id), queryLocale);
+    docs.forEach((d: any, i: number) => {
+      const t = texts.get(String(d.id));
+      if (t) items[i].fields[f] = t;
+    });
+  }
   const itemIds = new Set(items.map((i: any) => i.sys.id));
   return {
     sys: { type: 'Array' },
@@ -332,6 +374,16 @@ async function getEntriesNow(query: Query, { locale, draft }: PayloadQueryOption
       Asset: [...c.assets.values()],
     },
   };
+}
+
+// Сайтын зургийн тоо (footer-ийн статистик, lib/siteStats.ts): media-д зөвхөн зураг орно (payload/collections.ts
+// mimeTypes image/*). COUNT query — өмнө нь 13 төрлийн бүх entry-г бүх талбартай нь татаж холбогдсон asset-уудыг
+// тоолдог байв (~40 MB, 2026-12-07).
+export function payloadImageCount(): Promise<number> {
+  return limited(async () => {
+    const payload = await getPayload({ config });
+    return (await payload.count({ collection: 'media', overrideAccess: true })).totalDocs;
+  });
 }
 
 // Хуудас тухайн хэлээр нийтлэгдсэн эсэх (/en/... хуудас, хэлний sitemap)
