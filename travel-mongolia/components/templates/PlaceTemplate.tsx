@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import React from 'react';
 
+import AdSlot from '@/components/ads/AdSlot';
 import { ContentContext, type ContentContextValue } from '@/components/Analytics';
 import Breadcrumbs, { type Crumb } from '@/components/Breadcrumbs';
 import ImageCard from '@/components/design/ImageCard';
@@ -101,7 +102,13 @@ export default function PlaceTemplate({
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
           {children}
         </div>
-        {aside && <div className="space-y-8">{aside}</div>}
+        {aside && (
+          <div className="space-y-8">
+            {aside}
+            {/* «Хажуу тал» сурталчилгаа: зөвхөн компьютерт, наалддаг (globals.css .ad-slot) */}
+            <AdSlot placement="sidebar" />
+          </div>
+        )}
       </div>
 
       <div className="max-w-7xl mx-auto px-6 sm:px-10 mt-20 space-y-12">

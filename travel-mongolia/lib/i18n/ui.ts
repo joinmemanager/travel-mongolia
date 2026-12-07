@@ -181,6 +181,8 @@ const STRINGS = {
     mn: 'Байгаль, адал явдал, соёл, хоол, нүүдэлчин ахуй: Монголд үзэж, хийж болох бүхэн.',
     en: 'Nature, adventure, culture, food and nomadic life: everything to see and do in Mongolia.',
   },
+  // Сурталчилгааны баннерын дээрх шошго (components/ads/AdSlot.tsx)
+  'ad.label': { mn: 'Сурталчилгаа', en: 'Advertisement', 'zh-CN': '广告', ru: 'Реклама', ko: '광고', ja: '広告' },
 } as const satisfies Record<string, UiRow>;
 
 export type UiKey = keyof typeof STRINGS;

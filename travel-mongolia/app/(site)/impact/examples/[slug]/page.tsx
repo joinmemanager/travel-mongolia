@@ -80,7 +80,7 @@ export default async function InternationalReportPage({ params }: Props) {
         </aside>
 
         <div className="text-neutral-700">
-          <RichText document={r.body} />
+          <RichText document={r.body} withAd />
         </div>
         <p className="mt-10">
           <Link href={REPORTS_BASE} className="font-semibold text-[#15803d] hover:underline">

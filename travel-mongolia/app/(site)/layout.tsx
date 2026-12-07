@@ -9,6 +9,8 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 
+import AdSlot from '@/components/ads/AdSlot';
+import AdsRoot from '@/components/ads/AdsRoot';
 import Footer from '@/components/Footer';
 import SiteStatsSection from '@/components/SiteStatsSection';
 import { siteFont } from '@/lib/fonts';
@@ -115,9 +117,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <LanguageProvider>
+          {/* Сурталчилгааны баннер (components/ads): өгөгдөл AdsRoot-оос, байрлал бүр <AdSlot> */}
+          <AdsRoot>
           {/* Дээд талын үндсэн цэс */}
           <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
+          <AdSlot placement="header-below" frame="px-4 pt-4" overlayFrame="px-4 pt-[calc(var(--nav-h)+1rem)] pb-4 bg-neutral-900" />
           {children}
+          <AdSlot placement="footer-above" frame="px-4 py-10" />
           {/* Footer-ийн дээрх статистик: зочид (GA4) ба агуулгын тоо (components/SiteStats.tsx) */}
           <SiteStatsSection />
           <Footer
@@ -130,6 +136,7 @@ export default function RootLayout({
             // SHOW_ABOUT_US (lib/navigation.ts) false үед production дээр undefined → холбоос нуугдана
             aboutHref={liveHref(ABOUT_US_HREF)}
           />
+          </AdsRoot>
         </LanguageProvider>
 
         {/* Google Translate-ийн илүүдэл баннерыг нуух тусгай загвар */}
