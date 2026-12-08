@@ -19,7 +19,7 @@ import AdSlot from '@/components/ads/AdSlot';
 import AdsRoot from '@/components/ads/AdsRoot';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/components/LanguageContext';
-import Navbar from '@/components/Navbar';
+import SiteNavbar from '@/components/SiteNavbar';
 import SiteStatsSection from '@/components/SiteStatsSection';
 import { UiLangProvider } from '@/components/useSiteLang';
 import { siteFont } from '@/lib/fonts';
@@ -55,7 +55,7 @@ export default async function LangRootLayout({ children, params }: { children: R
           {/* UI бичвэр (цэс, footer, <Ui>) URL-ын хэлээр: cookie биш, SSR-ээс зөв (payload-report.md §16) */}
           <UiLangProvider lang={l.code}>
             <AdsRoot>
-            <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
+            <SiteNavbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
             <AdSlot placement="header-below" frame="px-4 pt-4" />
             {children}
             <AdSlot placement="footer-above" frame="px-4 py-10" />

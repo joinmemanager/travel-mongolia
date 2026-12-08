@@ -24,7 +24,7 @@ import {
 //   playlist-ийг алгасна. Монгол playlist кэшгүй алдаа өгвөл lib/shorts.ts-ийн fallback бичлэг гарна.
 // Квот: playlistItems.list, videos.list тус бүр 1 unit / хуудас (50 бичлэг). Хоосон ID-д хүсэлт явахгүй.
 
-// Хэл бүрийн 7 сэдвийн playlist. Утга нь ID («PL…») эсвэл YouTube-ийн холбоос
+// Хэл бүрийн сэдвүүдийн playlist (museums нь одоохондоо зөвхөн mn). Утга нь ID («PL…») эсвэл YouTube-ийн холбоос
 // (https://www.youtube.com/playlist?list=PL…) байж болно, ID-г playlistIdFrom салгана.
 // '' = тухайн хэлний playlist байхгүй (англи, тэгээд монгол playlist-ийн бичлэг гарна).
 // Шинэ хэлний playlist нэмэх заавар: docs/shorts.md.
@@ -37,6 +37,8 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'PLNqTP1hahZQA',
     legends: 'PLQQAdddZOPKI',
     monasteries: 'PLHl9G7wHh6tQ',
+    // Босоо Shorts (2026-12-08). Бусад хэлэнд одоогоор байхгүй → langChain (хэл → en → mn)-аар энэ playlist.
+    museums: 'PLOqB6K37bowk',
   },
   // YouTube дээрх нэр: nature = «Байгалийн үзэсгэлэнт газрууд», heritage = «Түүхэн дурсгалт газрууд»
   en: {
@@ -47,6 +49,7 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'https://www.youtube.com/playlist?list=PLZpDKrPkgbIQ',
     legends: 'https://www.youtube.com/playlist?list=PLf5oM-3fIIA8',
     monasteries: 'https://www.youtube.com/playlist?list=PLPeZA0jQCc7U',
+    museums: '',
   },
   'zh-CN': {
     traditions: 'https://www.youtube.com/playlist?list=PLN-ZAwnOtUVk',
@@ -56,6 +59,7 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'https://www.youtube.com/playlist?list=PLNqsf4RxYraY',
     legends: 'https://www.youtube.com/playlist?list=PLBgx3RZjeO-c',
     monasteries: 'https://www.youtube.com/playlist?list=PLO3ku4xUYrwk',
+    museums: '',
   },
   ru: {
     traditions: 'https://www.youtube.com/playlist?list=PLIwSHh5gFriM',
@@ -65,6 +69,7 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'https://www.youtube.com/playlist?list=PLcX2kOWnYCdM',
     legends: 'https://www.youtube.com/playlist?list=PLAOXIwFJTtms',
     monasteries: 'https://www.youtube.com/playlist?list=PLOMZhW2blEG4',
+    museums: '',
   },
   ko: {
     traditions: 'https://www.youtube.com/playlist?list=PLD94bZ_hx1M4',
@@ -74,6 +79,7 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'https://www.youtube.com/playlist?list=PLK3AwxyxL84s',
     legends: 'https://www.youtube.com/playlist?list=PLG9a0RbLEf9c',
     monasteries: 'https://www.youtube.com/playlist?list=PLBCsd1AdNgKc',
+    museums: '',
   },
   ja: {
     traditions: 'https://www.youtube.com/playlist?list=PLN6igQ_UPLfY',
@@ -83,6 +89,7 @@ export const SHORTS_PLAYLISTS: Record<ShortsLang, Record<string, string>> = {
     nature: 'https://www.youtube.com/playlist?list=PLLd5d6kcsMxg',
     legends: 'https://www.youtube.com/playlist?list=PLJdCWlpGda6c',
     monasteries: 'https://www.youtube.com/playlist?list=PLO32UflYCCE0',
+    museums: '',
   },
 };
 
@@ -160,9 +167,29 @@ async function topicFor(c: ShortsCategory, lang: ShortsLang): Promise<ShortsTopi
   return mnFailed ? withFallback(c) : { ...c, videos: [] };
 }
 
+// Локал шалгалт (API түлхүүргүй): SHORTS_MOCK_FILE=<JSON зам> бол { "<slug>": [{ id, title }] }-ийг бичлэг гэж
+// үзнэ. Production-д (VERCEL_ENV=production) хэзээ ч уншихгүй.
+function mockVideos(): Record<string, Short[]> | null {
+  const file = process.env.SHORTS_MOCK_FILE;
+  if (!file || process.env.VERCEL_ENV === 'production') return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const data = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    console.warn(`Shorts: mock бичлэг (${file})`);
+    return Object.fromEntries(
+      Object.entries(data).map(([slug, list]) => [slug, (list as Short[]).map((v) => ({ ...v, lang: v.lang || 'mn' }))])
+    );
+  } catch (err) {
+    console.error(`Shorts: mock файл уншигдсангүй (${(err as Error)?.message})`);
+    return null;
+  }
+}
+
 // Нэг render-т (хуудас + generateMetadata + sitemap) хэл бүрээр нэг удаа
 const topicsFor = cache(async (lang: ShortsLang): Promise<ShortsTopic[]> => {
   if (!process.env.YOUTUBE_API_KEY) {
+    const mock = mockVideos();
+    if (mock) return SHORTS_CATEGORIES.map((c) => (mock[c.slug] ? { ...c, videos: mock[c.slug] } : withFallback(c)));
     console.warn('Shorts: YOUTUBE_API_KEY алга, статик fallback бичлэг харуулна');
     return SHORTS_CATEGORIES.map(withFallback);
   }

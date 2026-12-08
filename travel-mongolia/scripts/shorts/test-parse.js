@@ -107,11 +107,11 @@ for (const id of ['PLf5oM-3fIIA8', 'PLK99Vp_4tke8', 'PLN-ZAwnOtUVk', 'PLrAXtmErZ
   assert.strictEqual(shorts.playlistIdFrom(`https://www.youtube.com/playlist?list=${id}`), id, `холбоос ${id}`);
 }
 
-// Статик fallback: 7 сэдэв, хоосон playlist-тай сэдэвт fallback-гүй
-assert.strictEqual(shorts.SHORTS_CATEGORIES.length, 7);
-assert.strictEqual(shorts.SHORTS_CATEGORIES.filter((c) => c.fallback).length, 6, 'түүхэн эрхмүүдээс бусад нь fallback-тай');
+// Статик fallback: 8 сэдэв, хоосон playlist-тай сэдэвт fallback-гүй
+assert.strictEqual(shorts.SHORTS_CATEGORIES.length, 8);
+assert.strictEqual(shorts.SHORTS_CATEGORIES.filter((c) => c.fallback).length, 6, 'түүхэн эрхмүүд, музейгээс бусад нь fallback-тай');
 
-// lib/shortsData.ts-ийн SHORTS_PLAYLISTS: 6 хэл бүрд 7 сэдэв бүгд бий, монголынх бүгд бөглөгдсөн
+// lib/shortsData.ts-ийн SHORTS_PLAYLISTS: 6 хэл бүрд 8 сэдэв бүгд бий, монголынх бүгд бөглөгдсөн
 const dataSrc = fs.readFileSync(path.join(__dirname, '../../lib/shortsData.ts'), 'utf8');
 const block = dataSrc.slice(dataSrc.indexOf('SHORTS_PLAYLISTS'), dataSrc.indexOf('export const playlistFor'));
 const langBlocks = block.split(/\n  (?='?[\w-]+'?: \{)/).slice(1);
@@ -135,10 +135,13 @@ for (const lb of langBlocks) {
 
 // Сэдвийн нэр, UI бичвэр: 6 хэл бүрд (lib/shortsI18n.ts)
 const i18nSrc = fs.readFileSync(path.join(__dirname, '../../lib/shortsI18n.ts'), 'utf8');
+const transpile = (src) =>
+  ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+// shortsI18n.ts нь музейн нэрийг lib/i18n/ui.ts-ээс уншина
+const uiMod = { exports: {} };
+new Function('module', 'exports', 'require', transpile(fs.readFileSync(path.join(__dirname, '../../lib/i18n/ui.ts'), 'utf8')))(uiMod, uiMod.exports, require);
 const i18nMod = { exports: {} };
-new Function('module', 'exports', 'require', ts.transpileModule(i18nSrc, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText)(i18nMod, i18nMod.exports, require);
+new Function('module', 'exports', 'require', transpile(i18nSrc))(i18nMod, i18nMod.exports, (id) => (id === './i18n/ui' ? uiMod.exports : require(id)));
 const { shortsName, shortsText } = i18nMod.exports;
 for (const lang of shorts.SHORTS_LANGS) {
   const s = shortsText(lang);
