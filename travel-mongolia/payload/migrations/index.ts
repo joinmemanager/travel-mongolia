@@ -4,6 +4,7 @@ import * as migration_20261120_100000_mn_collation from './20261120_100000_mn_co
 import * as migration_20261124_024225_admin_2fa from './20261124_024225_admin_2fa';
 import * as migration_20261124_024919_team from './20261124_024919_team';
 import * as migration_20261130_055816_team_v2 from './20261130_055816_team_v2';
+import * as migration_20261202_021736_ads from './20261202_021736_ads';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261130_055816_team_v2.up,
     down: migration_20261130_055816_team_v2.down,
-    name: '20261130_055816_team_v2'
+    name: '20261130_055816_team_v2',
+  },
+  {
+    up: migration_20261202_021736_ads.up,
+    down: migration_20261202_021736_ads.down,
+    name: '20261202_021736_ads'
   },
 ];

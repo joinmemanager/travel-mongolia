@@ -111,7 +111,7 @@ export default async function DestinationDetailPage({ params }: Props) {
     >
       <div className="text-neutral-800">
         {fields.description ? (
-          <RichText document={fields.description} />
+          <RichText document={fields.description} withAd />
         ) : (
           <p className="text-base sm:text-lg text-neutral-500 italic">
             {t('place.moreSoon')}

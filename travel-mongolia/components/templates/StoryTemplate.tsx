@@ -50,7 +50,7 @@ export default function StoryTemplate({ story: s, bookings }: { story: StoryEntr
         </div>
       }
     >
-      {s.body ? <div className="mb-12"><RichText document={s.body} /></div> : null}
+      {s.body ? <div className="mb-12"><RichText document={s.body} withAd /></div> : null}
 
       <InfoBlock title="Зураг">
         {s.media.length > 1 ? (

@@ -165,7 +165,7 @@ export default async function HeritagePlaceDetailPage({
     >
       {f.description ? (
         <div className="text-neutral-700">
-          <RichText document={f.description} />
+          <RichText document={f.description} withAd />
         </div>
       ) : (
         <p className="text-neutral-500 italic">{t('place.descSoon')}</p>
