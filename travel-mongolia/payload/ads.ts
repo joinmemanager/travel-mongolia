@@ -1,6 +1,6 @@
 import type { Access, CollectionConfig, Field, GlobalConfig } from 'payload';
 
-import { AD_PLACEMENTS, AD_PLACEMENT_DEFAULTS, ADS_TAG, type AdPlacement } from '../lib/adsConfig';
+import { AD_PLACEMENTS, AD_PLACEMENT_DEFAULTS, ADS_TAG, type AdPlacement, WIDE_IMAGE_HINT, WIDE_SETTINGS_HINT } from '../lib/adsConfig';
 
 // Сурталчилгааны баннер (өөрсдийн / түншийн, AdSense биш). Сайт lib/ads.ts-ээр Local API-аар уншина,
 // components/ads/AdSlot.tsx харуулна. Админы заавар: docs/admin/banner.md.
@@ -16,7 +16,7 @@ const isAdmin: Access = ({ req }) => roleOf(req) === 'admin';
 
 const PLACEMENT_LABELS: Record<AdPlacement, string> = {
   'header-below': '1. Цэсний (header) доор',
-  'in-content': '2. Текстийн дунд (нийтлэл, аймаг, сум)',
+  'in-content': '2. Текстийн дунд (нийтлэл, аймаг, сум) — бичвэрийн бүтэн өргөн',
   sidebar: '3. Хажуу тал (зөвхөн компьютер)',
   'footer-above': '4. Footer-ийн дээр',
 };
@@ -70,14 +70,14 @@ export const ads: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       required: true,
-      admin: { description: 'Хэмжээ «Баннерын тохиргоо»-ныхтой ижил харьцаатай (жишээ нь 728×90 → 1456×180 зураг).' },
+      admin: { description: `Хэмжээ «Баннерын тохиргоо»-ныхтой ижил харьцаатай (жишээ нь 728×90 → 1456×180 зураг). ${WIDE_IMAGE_HINT.desktop}` },
     },
     {
       name: 'imageMobile',
       label: 'Зураг (утас)',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Заавал биш. Байхгүй бол утсанд компьютерийн зураг (жишээ нь 320×100 → 640×200).' },
+      admin: { description: `Заавал биш. Байхгүй бол утсанд компьютерийн зураг (жишээ нь 320×100 → 640×200). ${WIDE_IMAGE_HINT.mobile}` },
     },
     { name: 'href', label: 'Холбоос', type: 'text', required: true, validate: isUrl, admin: { description: 'Баннер дарахад шинэ цонхонд нээгдэх хаяг.' } },
     { name: 'alt', label: 'Alt текст', type: 'text', required: true, localized: true, admin: { description: 'Зургийн тайлбар (харагдахгүй үед, дэлгэц уншигчид). Англи хувилбар нь /en/ хуудсанд.' } },
@@ -120,6 +120,16 @@ export const ads: CollectionConfig = {
     },
     { name: 'active', label: 'Идэвхтэй', type: 'checkbox', defaultValue: true, index: true, admin: { position: 'sidebar' } },
     {
+      name: 'showLabel',
+      label: 'Шошго харуулах',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Асаавал баннерын дээр жижиг «Сурталчилгаа» (хэлээр: Advertisement г.м.) шошго гарна. Анхдагч: гарахгүй.',
+      },
+    },
+    {
       name: 'order',
       label: 'Дараалал',
       type: 'number',
@@ -131,21 +141,24 @@ export const ads: CollectionConfig = {
 
 const placementGroup = (p: AdPlacement, label: string): Field => {
   const d = AD_PLACEMENT_DEFAULTS[p];
+  // Бүтэн өргөнтэй байрлалд тоо нь пиксел биш, зөвхөн харьцаа (3 ба 1 = 3:1)
+  const unit = d.wide ? '(харьцаа)' : '(px)';
   return {
     name: d.key,
     label,
     type: 'group',
+    ...(d.wide && { admin: { description: WIDE_SETTINGS_HINT } }),
     fields: [
       { name: 'enabled', label: 'Асаалттай', type: 'checkbox', defaultValue: d.enabled },
       {
         type: 'row',
         fields: [
-          { name: 'desktopWidth', label: 'Компьютер: өргөн (px)', type: 'number', defaultValue: d.desktop[0], min: 1 },
-          { name: 'desktopHeight', label: 'Компьютер: өндөр (px)', type: 'number', defaultValue: d.desktop[1], min: 1 },
+          { name: 'desktopWidth', label: `Компьютер: өргөн ${unit}`, type: 'number', defaultValue: d.desktop[0], min: 0.1 },
+          { name: 'desktopHeight', label: `Компьютер: өндөр ${unit}`, type: 'number', defaultValue: d.desktop[1], min: 0.1 },
           ...(d.mobile
             ? ([
-                { name: 'mobileWidth', label: 'Утас: өргөн (px)', type: 'number', defaultValue: d.mobile[0], min: 1 },
-                { name: 'mobileHeight', label: 'Утас: өндөр (px)', type: 'number', defaultValue: d.mobile[1], min: 1 },
+                { name: 'mobileWidth', label: `Утас: өргөн ${unit}`, type: 'number', defaultValue: d.mobile[0], min: 0.1 },
+                { name: 'mobileHeight', label: `Утас: өндөр ${unit}`, type: 'number', defaultValue: d.mobile[1], min: 0.1 },
               ] as Field[])
             : []),
         ],

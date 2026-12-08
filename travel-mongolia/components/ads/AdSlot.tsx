@@ -24,6 +24,9 @@ export function AdsProvider({ data, renderedAt, children }: { data: AdsData | nu
 
 // Утас / компьютерийн зааг (Tailwind md)
 const MOBILE_MAX = 767;
+// «Текстийн дунд» (wide) баннерын компьютер дээрх хамгийн өргөн бичвэрийн багана (CSS px; 2026-12-08 хэмжсэн:
+// сумын хуудас 816, нийтлэл 768, аймаг 672 — docs/admin/banner.md)
+const WIDE_COLUMN_MAX = 816;
 
 function trackClick(name: string, placement: AdPlacement) {
   const w = window as any;
@@ -69,40 +72,48 @@ export default function AdSlot({
   const eager = placement === 'header-below';
   const alt = ad.alt[lang] || ad.alt.en || ad.alt.mn || ad.name;
   const mobileImg = ad.mobile || ad.desktop;
-  // Хэмжээг CSS хувьсагчаар: утсанд --ad-mw/--ad-mr, md-ээс дээш компьютерийн хэмжээ (globals.css .ad-box)
+  // Хэмжээг CSS хувьсагчаар: утсанд --ad-mw/--ad-mr, md-ээс дээш компьютерийн хэмжээ (globals.css .ad-box).
+  // wide («Текстийн дунд»): өргөн = бичвэрийн багана (100%), тохиргооны тоо нь зөвхөн харьцаа (.ad-slot--wide).
+  const wide = s.wide;
   const vars = {
     '--ad-dw': `${dw}px`,
     '--ad-dr': `${dw} / ${dh}`,
     '--ad-mw': `${mobile ? mobile[0] : dw}px`,
     '--ad-mr': mobile ? `${mobile[0]} / ${mobile[1]}` : `${dw} / ${dh}`,
   } as React.CSSProperties;
+  // Зургийн татах өргөн: wide бол баганын өргөн (утсанд дэлгэц, компьютерт бичвэрийн багана ≤ WIDE_COLUMN_MAX)
+  const mobileSizes = wide ? '100vw' : `${mobile ? mobile[0] : dw}px`;
+  const desktopSizes = wide ? `${WIDE_COLUMN_MAX}px` : `${dw}px`;
 
   const slot = (
     <aside
       data-ad-slot={placement}
-      className={`ad-slot ${placement === 'sidebar' || !mobile ? 'max-md:hidden' : ''} ${className}`}
+      className={`ad-slot ${wide ? 'ad-slot--wide' : ''} ${placement === 'sidebar' || !mobile ? 'max-md:hidden' : ''} ${className}`}
       style={vars}
     >
-      <Ui k="ad.label" className="block h-4 mb-1 text-[11px] leading-4 tracking-wide uppercase text-neutral-400" />
+      {/* Шошго зөвхөн баннерын «Шошго харуулах» (showLabel) асаалттай үед */}
+      {ad.showLabel && (
+        <Ui k="ad.label" className="block h-4 mb-1 text-[11px] leading-4 tracking-wide uppercase text-neutral-400" />
+      )}
       <a
         href={ad.href}
         target="_blank"
         rel="sponsored noopener"
         onClick={() => trackClick(ad.name, placement)}
-        className="ad-box block overflow-hidden rounded-lg bg-neutral-100"
+        className={`ad-box block overflow-hidden ${wide ? 'rounded-2xl bg-neutral-900' : 'rounded-lg bg-neutral-100'}`}
       >
-        <picture>
+        <picture className="block w-full h-full">
           {mobile && (
             <source
               media={`(max-width: ${MOBILE_MAX}px)`}
               srcSet={mobileImg.srcSet || mobileImg.src}
-              sizes={`${mobile[0]}px`}
+              sizes={mobileSizes}
             />
           )}
           <img
             src={ad.desktop.src}
             srcSet={ad.desktop.srcSet}
-            sizes={`(max-width: ${MOBILE_MAX}px) ${mobile ? mobile[0] : dw}px, ${dw}px`}
+            sizes={`(max-width: ${MOBILE_MAX}px) ${mobileSizes}, ${desktopSizes}`}
             alt={alt}
             width={dw}
             height={dh}

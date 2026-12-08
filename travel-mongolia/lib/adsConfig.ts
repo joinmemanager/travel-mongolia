@@ -10,20 +10,38 @@ export type AdPlacement = (typeof AD_PLACEMENTS)[number];
 export const ADS_TAG = 'payload:ads';
 
 // Анхдагч хэмжээ [өргөн, өндөр]. mobile: null → утсанд гарахгүй. key = Payload global-ийн group-ийн нэр.
+// wide: баннер бичвэрийн баганын бүтэн өргөнийг эзэлнэ, [өргөн, өндөр] нь зөвхөн харьцаа (3×1 = 3:1).
 export const AD_PLACEMENT_DEFAULTS: Record<
   AdPlacement,
-  { key: string; enabled: boolean; desktop: [number, number]; mobile: [number, number] | null }
+  { key: string; enabled: boolean; desktop: [number, number]; mobile: [number, number] | null; wide?: boolean }
 > = {
   'header-below': { key: 'headerBelow', enabled: true, desktop: [728, 90], mobile: [320, 100] },
-  'in-content': { key: 'inContent', enabled: true, desktop: [300, 250], mobile: [300, 250] },
+  // 2026-12-08: 300×250-аас бүтэн өргөн рүү (компьютер 3:1, утас 8:5). Migration 20261208_*_ad_wide нь хуучин
+  // хадгалсан 300×250-ийг шинэ харьцаагаар солино.
+  'in-content': { key: 'inContent', enabled: true, desktop: [3, 1], mobile: [8, 5], wide: true },
   sidebar: { key: 'sidebar', enabled: false, desktop: [300, 600], mobile: null },
   'footer-above': { key: 'footerAbove', enabled: false, desktop: [970, 250], mobile: [320, 100] },
 };
+
+// «Текстийн дунд» (wide) зургийн санал болгох хэмжээ: бичвэрийн баганын хэмжсэн өргөн × 2 (retina), анхдагч харьцаагаар.
+// Хэмжилт, тайлбар: docs/admin/banner.md. Админы талбарын тайлбарт (payload/ads.ts) гарна.
+// Компьютер: хамгийн өргөн багана 816 px (сумын хуудас) × 2 = 1632 → 1632×544. Утас: 360–430 px дэлгэцэнд багана
+// 295–382 px × 2 ≈ 800 → 800×500 (таблет 600–767 px-д 1200×750 илүү тод).
+export const WIDE_IMAGE_HINT = {
+  desktop: '«Текстийн дунд» байрлалд: 1632×544 (3:1, хамгийн багадаа 1600 өргөн).',
+  mobile: '«Текстийн дунд» байрлалд: 800×500 (8:5; таблетад тод харагдуулах бол 1200×750).',
+};
+export const WIDE_SETTINGS_HINT =
+  'Баннер бичвэрийн баганын БҮТЭН өргөнийг эзэлнэ (хажуугийн багана ороогүй). Энд пиксел биш, зөвхөн харьцааг өгнө: ' +
+  'компьютер 3 ба 1 = 3:1, утас 8 ба 5 = 8:5. Зураг: компьютер 1632×544, утас 800×500 (харьцаа солибол түүнд тааруулна; ' +
+  'зураг баганыг бүтэн дүүргэж, харьцаа зөрвөл ирмэгээс тасарна).';
 
 export interface AdSlotSettings {
   enabled: boolean;
   desktop: [number, number];
   mobile: [number, number] | null;
+  // Бүтэн өргөн (desktop/mobile нь харьцаа) — AD_PLACEMENT_DEFAULTS.wide
+  wide: boolean;
 }
 
 export interface AdImage {
@@ -48,6 +66,8 @@ export interface AdItem {
   startsAt?: number;
   endsAt?: number;
   order: number;
+  // «Сурталчилгаа» шошго харуулах (ads.showLabel, анхдагч false)
+  showLabel: boolean;
 }
 
 export interface AdsData {
