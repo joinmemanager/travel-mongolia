@@ -17,7 +17,8 @@ import {
 } from '@/lib/adsConfig';
 import { CMS_SOURCE } from '@/lib/contentful';
 
-const num = (v: unknown, fallback: number) => (typeof v === 'number' && v > 0 ? Math.round(v) : fallback);
+// Харьцаа (бүтэн өргөнтэй байрлал) 1.91 г.м. бутархай байж болно: 2 оронгоор
+const num = (v: unknown, fallback: number) => (typeof v === 'number' && v > 0 ? Math.round(v * 100) / 100 : fallback);
 
 function image(m: any): AdImage | undefined {
   if (!m || typeof m !== 'object' || !m.url) return undefined;
@@ -64,6 +65,7 @@ async function load(): Promise<AdsData | null> {
       enabled: typeof s.enabled === 'boolean' ? s.enabled : d.enabled,
       desktop: [num(s.desktopWidth, d.desktop[0]), num(s.desktopHeight, d.desktop[1])],
       mobile: d.mobile ? [num(s.mobileWidth, d.mobile[0]), num(s.mobileHeight, d.mobile[1])] : null,
+      wide: !!d.wide,
     };
   }
 
@@ -88,12 +90,14 @@ async function load(): Promise<AdsData | null> {
       startsAt: time(d.startsAt),
       endsAt,
       order: Number(d.order ?? 100),
+      showLabel: d.showLabel === true,
     });
   }
   return { settings, ads };
 }
 
-const cached = unstable_cache(load, ['payload-ads', 'v1'], { tags: [ADS_TAG], revalidate: 7 * 24 * 60 * 60 });
+// v2: showLabel, wide (2026-12-08) — хуучин кэшийн бүтэц холилдохгүй
+const cached = unstable_cache(load, ['payload-ads', 'v2'], { tags: [ADS_TAG], revalidate: 7 * 24 * 60 * 60 });
 
 export async function getAdsData(): Promise<AdsData | null> {
   if (CMS_SOURCE !== 'payload') return null;
