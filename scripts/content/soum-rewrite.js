@@ -113,6 +113,14 @@ if (mode === 'build') {
       body = body.split(from).join(to.replace(/\{(\w+)\}/g, (_, k) => f[k]));
     }
     body = questionize(body, label);
+    // c.light: бичвэрт ҮСХ 2025-ын тоо аль хэдийн зөв байгаа (өмнө дахин бичсэн) — давхар хэсэг/FAQ нэмэхгүй, зөвхөн эх сурвалж
+    if (c.light) {
+      if (!/^## Эх сурвалж/m.test(body)) body = `${body.trimEnd()}\n\n${SRC}`;
+      const fields = [{ id: 'body', kind: 'richText', value: body.trimEnd() }];
+      for (const [fid, val] of Object.entries(c.fields || {})) fields.push({ id: fid, kind: fid === 'seoDescription' ? 'textarea' : 'text', value: val.replace(/\{(\w+)\}/g, (_, k) => f[k]) });
+      out.push(serializeEntry({ id: e.id, type: 'soum', url: c.url || '', fields }));
+      continue;
+    }
     if (c.noNso) {
       const faqMd = (c.faq || []).map(([q, a]) => `### ${q}\n\n${a}`).join('\n\n');
       if (faqMd) body = `${body.trimEnd()}\n\n## Түгээмэл асуулт\n\n${faqMd}`;
