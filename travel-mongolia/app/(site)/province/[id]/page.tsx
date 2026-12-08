@@ -319,7 +319,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
         }
         note={
           usedStatic
-            ? `Эх сурвалж: ҮСХ (${POPULATION_YEAR} оны тооллого), Wikipedia, touristinfocenter.mn; дундаж өндөршил — Copernicus DEM-ээс тооцоолсон.`
+            ? `Эх сурвалж: ҮСХ (хүн ам, сумын тоо — ${POPULATION_YEAR} он; талбайг ҮСХ-тай тулгасан), touristinfocenter.mn (зай); дундаж өндөршил — Copernicus DEM-ээс тооцоолсон.`
             : undefined
         }
       />
