@@ -27,7 +27,7 @@ import {
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 import { LanguageProvider } from '@/components/LanguageContext';
-import Navbar from '@/components/Navbar';
+import SiteNavbar from '@/components/SiteNavbar';
 
 // Брэндийн нэрийг латинаар тайлбарт оруулна (Google-д «Travel Hub Mongolia» гэж хайхад таних)
 const siteDescription =
@@ -120,7 +120,7 @@ export default function RootLayout({
           {/* Сурталчилгааны баннер (components/ads): өгөгдөл AdsRoot-оос, байрлал бүр <AdSlot> */}
           <AdsRoot>
           {/* Дээд талын үндсэн цэс */}
-          <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
+          <SiteNavbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
           <AdSlot placement="header-below" frame="px-4 pt-4" overlayFrame="px-4 pt-[calc(var(--nav-h)+1rem)] pb-4 bg-neutral-900" />
           {children}
           <AdSlot placement="footer-above" frame="px-4 py-10" />

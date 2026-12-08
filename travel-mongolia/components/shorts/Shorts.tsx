@@ -146,7 +146,8 @@ function ShortCard({
   // Эхний дэлгэцэд харагдах карт: lazy биш, fetchPriority low (preload хийхгүй, LCP-тэй өрсөлдөхгүй)
   eager?: boolean;
   // GA4-ийн source: 'home' (нүүр хуудас) эсвэл 'section_page' («Фото/видео түүх» хэсэг)
-  source: 'home' | 'section_page';
+  // 'museum_page': /things-to-do/museums болон музей бүрийн хуудасны мөр (ShortsRow)
+  source: 'home' | 'section_page' | 'museum_page';
   onPlay: () => void;
   // Нүүр хуудасны табын жижиг карт: жижиг ▶, гарчиг 2 мөр
   compact?: boolean;
@@ -486,6 +487,62 @@ export function ShortsTabs({ categories: initial }: { categories: ShortsTopic[] 
       {/* Өмнөх/дараах сум идэвхтэй сэдвийн бүх бичлэг дотор */}
       {index !== null && category?.videos[index] && (
         <ShortsModal videos={category.videos} index={index} onIndex={setIndex} onClose={close} s={s} />
+      )}
+    </>
+  );
+}
+
+// Хуудасны дунд нэг мөр бичлэг (нүүр хуудасны табын самбартай ижил карт, facade + lazy нүүр зураг): эхний
+// SHORTS_PER_ROW, илүү бол «Бүгдийг үзэх» карт (сэдвийн хуудас руу). /things-to-do/museums («Музейн бичлэгүүд»),
+// музейн хуудас («Энэ музейн бичлэг»). Бичлэггүй бол юу ч render хийхгүй.
+// followLang: сайтын хэл солигдоход тухайн хэлний playlist-ийн бичлэгээр солих (сэдвийн бүх бичлэгийг харуулах
+// үед). Музейн хуудасны тааруулсан бичлэгт false (монгол гарчгаар тааруулсан тул).
+export function ShortsRow({
+  videos: initial,
+  topic,
+  followLang = true,
+}: {
+  videos: Short[];
+  topic: string;
+  followLang?: boolean;
+}) {
+  const { lang, byTopic } = useShortsLang();
+  const s = shortsText(lang);
+  const videos = (followLang && byTopic?.[topic]) || initial;
+  const { index, setIndex, close } = usePlayer();
+  const rowRef = useRef<HTMLDivElement>(null);
+  useYtimgPreconnect(rowRef);
+  const category = SHORTS_CATEGORIES.find((c) => c.slug === topic);
+  if (videos.length === 0) return null;
+  const shown = videos.slice(0, SHORTS_PER_ROW);
+  const cell = 'w-[40%] shrink-0 snap-start sm:w-[28%] md:w-auto';
+  return (
+    <>
+      <div
+        ref={rowRef}
+        className="flex overflow-x-auto gap-3 px-6 pt-1 pb-2 -mx-6 snap-x snap-mandatory no-scrollbar scroll-px-6 sm:px-10 sm:-mx-10 sm:scroll-px-10 md:grid md:grid-cols-6 md:overflow-visible md:px-0 md:mx-0"
+      >
+        {shown.map((v, j) => (
+          <div key={v.id} className={cell}>
+            <ShortCard
+              video={v}
+              category={topic}
+              source="museum_page"
+              onPlay={() => setIndex(j)}
+              compact
+              sizes="(min-width: 768px) 140px, 40vw"
+              s={s}
+            />
+          </div>
+        ))}
+        {category && videos.length > shown.length && (
+          <div className={cell}>
+            <ViewAllCard category={{ ...category, videos }} remaining={videos.length - shown.length} lang={lang} s={s} />
+          </div>
+        )}
+      </div>
+      {index !== null && videos[index] && (
+        <ShortsModal videos={videos} index={index} onIndex={setIndex} onClose={close} s={s} />
       )}
     </>
   );

@@ -11,7 +11,7 @@
 //             noindex, sitemap-д орохгүй (Google-д хараахан бүртгүүлэхгүй).
 // Production дээр нэг ч live зүйлгүй хэсэг бүхэлдээ нуугдана.
 
-import { SHORTS_BASE, SHORTS_CATEGORIES, shortsHref } from './shorts';
+import { MUSEUMS_SHORTS_SLUG, SHORTS_BASE, SHORTS_CATEGORIES, shortsHref } from './shorts';
 import { shortsName } from './shortsI18n';
 
 export type NavStatus = 'live' | 'soft' | 'draft' | 'planned';
@@ -30,6 +30,10 @@ export interface NavItem {
   // Компьютерийн mega menu-д 3-р түвшний холбоос MENU_CHILD_LIMIT-ээс олон бол зөвхөн featured-ийг
   // харуулна (үлдсэн нь «Бүгдийг үзэх (N)»-ээр). Гар утасны цэс бүгдийг харуулна.
   featured?: boolean;
+  // «Бүгдийг үзэх (N)»-ийн N-ийг холбоосын тоогоор биш, бодит агуулгын тоогоор (components/SiteNavbar.tsx
+  // серверт бөглөнө, lib/navCounts.ts). countKey = тоолох зүйл, viewAllCount = бөглөсөн тоо (алдаатай бол байхгүй).
+  countKey?: 'culturePlaces';
+  viewAllCount?: number;
 }
 
 // Mega menu-д дэд цэс бүрийн доор харуулах 3-р түвшний холбоосын дээд хязгаар
@@ -153,6 +157,16 @@ export const MAIN_NAVIGATION: NavSection[] = [
       },
       // TIC cate15 шашин (10-р багц, 2026-10-21)
       { mn: 'Шашин, шүтлэг', en: 'Religion & Beliefs', href: '/about/culture/religion', status: 'live' },
+      {
+        // 2026-12-08: TIC cate17 (музей, театр, соёлын төв) + музейн богино бичлэг. Anchor-ууд нь
+        // /things-to-do/museums-ийн section id (CULTURE_CATEGORIES, #videos). «Бүгдийг үзэх (N)»: N = бүх газар.
+        mn: 'Музей, театр', en: 'Museums & Theatres', href: '/things-to-do/museums', status: 'live', countKey: 'culturePlaces',
+        children: [
+          page('Музейнүүд', 'Museums', '/things-to-do/museums#museum'),
+          page('Театр, соёлын төв', 'Theatres & Cultural Centres', '/things-to-do/museums#theatre'),
+          { mn: 'Музейн бичлэгүүд', en: 'Museum Videos', href: shortsHref(MUSEUMS_SHORTS_SLUG), status: SHORTS_STATUS },
+        ],
+      },
       {
         mn: 'Монгол хоол', en: 'Mongolian Cuisine', href: '/about/food', status: 'live',
         children: [

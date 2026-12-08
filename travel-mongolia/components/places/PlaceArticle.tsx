@@ -7,12 +7,16 @@ import React from 'react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import PlaceFacts from '@/components/places/PlaceFacts';
 import RichText from '@/components/RichText';
+import { ShortsRow } from '@/components/shorts/Shorts';
 import { localizeMeta, pageLang, requireTranslation, translatedItems } from '@/lib/i18n/page';
 import type { UiKey } from '@/lib/i18n/ui';
+import { matchMuseumVideos } from '@/lib/museumVideos';
 import { isPreviewEnv } from '@/lib/navigation';
 import { entryMeta } from '@/lib/pageMeta';
 import { getSection, sectionTitle } from '@/lib/sections';
 import { isThinContent, NOINDEX, richTextToPlain, SITE_URL, truncate } from '@/lib/seo';
+import { MUSEUMS_SHORTS_SLUG, type Short } from '@/lib/shorts';
+import { getShortsTopic } from '@/lib/shortsData';
 import { CATEGORY_INFO, getPlace, getPlacesByCategory, type PlaceCategory } from '@/lib/tourismPlaces';
 
 // «Үзэх, хийх зүйлс» хэсэг доторх газрын нийтлэл: музей/театр/соёлын төв (/things-to-do/museums/<slug>),
@@ -54,9 +58,19 @@ export default async function PlaceArticle({ slug, cfg }: { slug: string; cfg: P
 
   // Ижил аймгийн, үгүй бол ижил ангиллын бусад газар
   // Орчуулгын хуудсанд орчуулагдаагүй газрыг хасна (кирилл нэр)
-  const all = translatedItems((await getPlacesByCategory(cfg.categories)).filter((x) => x.id !== p.id), ['provinceTitle']);
+  const places = await getPlacesByCategory(cfg.categories);
+  const all = translatedItems(places.filter((x) => x.id !== p.id), ['provinceTitle']);
   const sameProvince = all.filter((x) => p.provinceId && x.provinceId === p.provinceId && x.category === p.category);
   const related = (sameProvince.length >= 3 ? sameProvince : [...sameProvince, ...all.filter((x) => x.category === p.category && !sameProvince.includes(x))]).slice(0, 6);
+
+  // «Энэ музейн бичлэг»: музейн playlist-ийн гарчигт энэ музейн нэрийн гол хэсэг орсон бичлэг (lib/museumVideos.ts).
+  // Монгол нэрээр тааруулдаг тул зөвхөн монгол хуудсанд; таарахгүй бол хэсэг гарахгүй.
+  let videos: Short[] = [];
+  if (isMn && p.category === 'museum') {
+    const topic = await getShortsTopic(MUSEUMS_SHORTS_SLUG);
+    const museums = [...places.filter((x) => x.category === 'museum' && x.id !== p.id), p];
+    if (topic?.videos.length) videos = matchMuseumVideos(museums, topic.videos).get(p.slug) || [];
+  }
 
   const url = `${SITE_URL}${lp(`${cfg.base}/${p.slug}`)}`;
   const jsonLd = {
@@ -95,6 +109,15 @@ export default async function PlaceArticle({ slug, cfg }: { slug: string; cfg: P
       <div className="text-neutral-700">
         <RichText document={p.body} withAd />
       </div>
+
+      {videos.length > 0 && (
+        <section id="videos" aria-labelledby="museum-videos-heading" className="pt-8 mt-12 border-t border-neutral-200">
+          <h2 id="museum-videos-heading" className="mb-4 text-lg font-bold text-neutral-900">
+            {t('museum.thisVideos')}
+          </h2>
+          <ShortsRow videos={videos} topic={MUSEUMS_SHORTS_SLUG} followLang={false} />
+        </section>
+      )}
 
       {related.length > 0 && (
         <nav aria-label={t('place.otherPlacesAria')} className="pt-8 mt-12 border-t border-neutral-200">
