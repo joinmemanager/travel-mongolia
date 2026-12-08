@@ -143,7 +143,7 @@ export default async function SoumPage({ params }: Props) {
           </dl>
         )}
         <div className="text-neutral-700">
-          <RichText document={s.body} />
+          <RichText document={s.body} withAd />
         </div>
       </section>
     </PlaceTemplate>

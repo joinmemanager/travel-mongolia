@@ -93,7 +93,7 @@ export default async function PlaceArticle({ slug, cfg }: { slug: string; cfg: P
       </div>
 
       <div className="text-neutral-700">
-        <RichText document={p.body} />
+        <RichText document={p.body} withAd />
       </div>
 
       {related.length > 0 && (

@@ -15,6 +15,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { metadata as siteMetadata } from '@/app/(site)/layout';
+import AdSlot from '@/components/ads/AdSlot';
+import AdsRoot from '@/components/ads/AdsRoot';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/components/LanguageContext';
 import Navbar from '@/components/Navbar';
@@ -52,8 +54,11 @@ export default async function LangRootLayout({ children, params }: { children: R
         <LanguageProvider>
           {/* UI бичвэр (цэс, footer, <Ui>) URL-ын хэлээр: cookie биш, SSR-ээс зөв (payload-report.md §16) */}
           <UiLangProvider lang={l.code}>
+            <AdsRoot>
             <Navbar sections={visibleSections(MAIN_NAVIGATION, preview)} />
+            <AdSlot placement="header-below" frame="px-4 pt-4" />
             {children}
+            <AdSlot placement="footer-above" frame="px-4 py-10" />
             {/* Footer-ийн дээрх статистик: шошгууд lib/i18n/ui.ts-ийн stats.* (UiLangProvider-ийн хэлээр) */}
             <SiteStatsSection />
             <Footer
@@ -61,6 +66,7 @@ export default async function LangRootLayout({ children, params }: { children: R
               legal={visibleItems(FOOTER_LEGAL, preview)}
               aboutHref={liveHref(ABOUT_US_HREF)}
             />
+            </AdsRoot>
           </UiLangProvider>
         </LanguageProvider>
       </body>

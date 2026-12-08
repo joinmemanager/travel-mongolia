@@ -148,3 +148,38 @@ html, body {
 html {
   scroll-padding-top: var(--nav-h);
 }
+
+/* Сурталчилгааны баннер (components/ads/AdSlot.tsx). Байрыг aspect-ratio-гоор урьдчилан нөөцөлнө (CLS 0):
+   утсанд --ad-mw/--ad-mr, md (768px)-ээс дээш --ad-dw/--ad-dr. Дэлгэц нарийн бол харьцаагаа хадгалж багасна. */
+.ad-slot {
+  width: min(100%, var(--ad-mw));
+  margin-inline: auto;
+}
+.ad-slot .ad-box {
+  width: 100%;
+  aspect-ratio: var(--ad-mr);
+}
+@media (min-width: 768px) {
+  .ad-slot {
+    width: min(100%, var(--ad-dw));
+  }
+  .ad-slot .ad-box {
+    aspect-ratio: var(--ad-dr);
+  }
+}
+/* Хажуугийн баннер: компьютерт (lg) наалдана. Аймгийн хуудасны sidebar-ын наалддаг блок (.ad-unstick) баннер
+   байгаа үед л энгийн болно — хоёр sticky давхцахгүй. */
+@media (min-width: 1024px) {
+  .ad-slot[data-ad-slot='sidebar'] {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+  }
+  .ad-sidebar-host:has([data-ad-slot='sidebar']) .ad-unstick {
+    position: static;
+  }
+}
+@media (max-width: 1023px) {
+  .ad-slot[data-ad-slot='sidebar'] {
+    display: none;
+  }
+}

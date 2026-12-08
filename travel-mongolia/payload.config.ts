@@ -11,6 +11,7 @@ import { payloadTotp } from 'payload-totp';
 import sharp from 'sharp';
 
 import { DEFAULT_LOCALE, LOCALES } from './lib/i18n/locales';
+import { adSettings, ads } from './payload/ads';
 import { contentCollections, media, team, users } from './payload/collections';
 import { ADMIN_2FA_ENABLED, TOTP_OPTIONS } from './payload/security/totpOptions';
 
@@ -69,7 +70,9 @@ export default buildConfig({
       : {},
   },
   i18n: { supportedLanguages: { en, ru }, fallbackLanguage: 'en' },
-  collections: [...contentCollections, media, team, users],
+  collections: [...contentCollections, media, team, ads, users],
+  // Сурталчилгааны баннерын байрлал бүрийн хэмжээ, асаах/унтраах (payload/ads.ts)
+  globals: [adSettings],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [...defaultFeatures, EXPERIMENTAL_TableFeature()],
   }),

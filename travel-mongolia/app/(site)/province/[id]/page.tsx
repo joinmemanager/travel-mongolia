@@ -14,6 +14,7 @@ import ProvinceFactsBand, { type FactItem } from '@/components/province/Province
 import ReadMore from '@/components/province/ReadMore';
 import UsefulServices from '@/components/province/UsefulServices';
 import WeatherCard from '@/components/province/WeatherCard';
+import AdSlot from '@/components/ads/AdSlot';
 import RichText from '@/components/RichText';
 import { GuidanceBlock, PlaceEsgBlocks } from '@/components/templates/DetailBlocks';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -336,8 +337,9 @@ export default async function ProvinceDetailPage({ params }: Props) {
 
       <div className="grid grid-cols-1 gap-8 px-4 mx-auto mt-4 max-w-7xl sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:mt-6">
         {/* Sidebar: утсан дээр агуулгын дээд хэсэгт, компьютерт баруун талд наалддаг */}
-        <aside className="lg:order-last">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
+        <aside className="lg:order-last ad-sidebar-host">
+          {/* .ad-unstick: «Хажуу тал» баннер байвал энэ блок наалдахаа больж, баннер наалдана (globals.css) */}
+          <div className="ad-unstick grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
             <div className="sm:row-span-2 lg:row-span-1">
               <AimagMap active={provinceSlug} />
             </div>
@@ -359,13 +361,14 @@ export default async function ProvinceDetailPage({ params }: Props) {
             )}
             {staticFacts?.coords && <WeatherCard slug={provinceSlug} center={cfText(f.center) || staticFacts.center} />}
           </div>
+          <AdSlot placement="sidebar" className="mt-5" />
         </aside>
 
         <div className="space-y-6 min-w-0">
           {/* Танилцуулга: эхний 3 догол мөр, үлдсэн нь «Дэлгэрэнгүй унших» (HTML-д бүтнээрээ) */}
           <Section id="overview" title="Танилцуулга" tint={tint()}>
             <div className="max-w-[70ch]">
-              <RichText document={intro} />
+              <RichText document={intro} withAd />
               {more && (
                 <ReadMore>
                   <RichText document={more} />

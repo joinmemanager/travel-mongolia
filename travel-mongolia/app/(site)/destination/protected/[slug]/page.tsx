@@ -89,7 +89,7 @@ export default async function ProtectedPlacePage({ params }: Props) {
       ]}
     >
       <div className="text-neutral-700">
-        <RichText document={p.body} />
+        <RichText document={p.body} withAd />
       </div>
     </PlaceTemplate>
   );

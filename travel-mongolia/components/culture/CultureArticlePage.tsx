@@ -79,7 +79,7 @@ export default async function CultureArticlePage({ section, slug }: { section: C
       <h1 className="mb-8 text-3xl font-black tracking-tight leading-tight sm:text-5xl text-neutral-900">{a.title}</h1>
 
       <div className="text-neutral-700">
-        <RichText document={a.body} />
+        <RichText document={a.body} withAd />
       </div>
 
       {related.length > 0 && (
