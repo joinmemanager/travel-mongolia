@@ -367,13 +367,17 @@ export default async function ProvinceDetailPage({ params }: Props) {
         <div className="space-y-6 min-w-0">
           {/* Танилцуулга: эхний 3 догол мөр, үлдсэн нь «Дэлгэрэнгүй унших» (HTML-д бүтнээрээ) */}
           <Section id="overview" title="Танилцуулга" tint={tint()}>
-            <div className="max-w-[70ch]">
+            {/* Бичвэр 70ch хэвээр, харин «Текстийн дунд» баннер (data-ad-frame) картын бүтэн өргөн хүртэл (2026-12-08):
+                @container = картын дотор өргөн, баннерын хүрээ 100cqw (70ch баганаас баруун тийш гарна) */}
+            <div className="@container">
+            <div className="max-w-[70ch] [&>[data-ad-frame]]:w-[100cqw]">
               <RichText document={intro} withAd />
               {more && (
                 <ReadMore>
                   <RichText document={more} />
                 </ReadMore>
               )}
+            </div>
             </div>
           </Section>
 

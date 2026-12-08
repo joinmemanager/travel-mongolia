@@ -25,7 +25,7 @@ export function AdsProvider({ data, renderedAt, children }: { data: AdsData | nu
 // Утас / компьютерийн зааг (Tailwind md)
 const MOBILE_MAX = 767;
 // «Текстийн дунд» (wide) баннерын компьютер дээрх хамгийн өргөн бичвэрийн багана (CSS px; 2026-12-08 хэмжсэн:
-// сумын хуудас 816, нийтлэл 768, аймаг 672 — docs/admin/banner.md)
+// сумын хуудас 816, нийтлэл 768, аймаг 748 (картын өргөн, province/[id]/page.tsx @container) — docs/admin/banner.md)
 const WIDE_COLUMN_MAX = 816;
 
 function trackClick(name: string, placement: AdPlacement) {
@@ -126,5 +126,6 @@ export default function AdSlot({
     </aside>
   );
   const wrap = pathname === '/' && overlayFrame ? overlayFrame : frame;
-  return wrap ? <div className={wrap}>{slot}</div> : slot;
+  // data-ad-frame: эцэг нь бичвэрийг нарийсгадаг үед (аймгийн хуудас 70ch) баннерыг тэр хязгаараас чөлөөлөх тэмдэг
+  return wrap ? <div data-ad-frame="" className={wrap}>{slot}</div> : slot;
 }
