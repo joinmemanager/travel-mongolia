@@ -115,6 +115,16 @@ const STRINGS = {
   'home.shorts': { mn: 'Монголыг богино бичлэгээр', en: 'Mongolia in Short Videos' },
   'home.shortsAll': { mn: 'Бүх бичлэг', en: 'All videos' },
 
+  // ---- Музейн богино бичлэг (lib/shorts.ts `museums`, 2026-12-08) ----
+  // Сэдвийн нэр [таб, бүтэн]: lib/shortsI18n.ts NAMES.museums эндээс уншина
+  'shorts.museums': { mn: 'Музей', en: 'Museums', 'zh-CN': '博物馆', ru: 'Музеи', ko: '박물관', ja: '博物館' },
+  'shorts.museums.title': {
+    mn: 'Монголын музейнүүд', en: 'Museums of Mongolia', 'zh-CN': '蒙古博物馆', ru: 'Музеи Монголии', ko: '몽골의 박물관', ja: 'モンゴルの博物館',
+  },
+  // /things-to-do/museums-ийн бичлэгийн мөр, музейн хуудасны тааруулсан бичлэг
+  'museum.videos': { mn: 'Музейн бичлэгүүд', en: 'Museum videos', 'zh-CN': '博物馆视频', ru: 'Видео о музеях', ko: '박물관 영상', ja: '博物館の動画' },
+  'museum.thisVideos': { mn: 'Энэ музейн бичлэг', en: 'Videos of this museum', 'zh-CN': '本馆视频', ru: 'Видео об этом музее', ko: '이 박물관 영상', ja: 'この博物館の動画' },
+
   // ---- Хэвтээ бичлэг (lib/videos.ts-ийн VIDEOS_TITLE, components/videos/) ----
   'videos.title': { mn: 'Монголын үзэсгэлэн', en: 'The Beauty of Mongolia' },
   'videos.viewAll': { mn: 'Бүх бичлэгийг үзэх', en: 'Watch all videos' },

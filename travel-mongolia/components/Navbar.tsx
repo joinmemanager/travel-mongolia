@@ -569,7 +569,8 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                         label={
                           <span key={uiMode} data-ui-i18n="" {...labelProps}>
                             {text('viewAll')}
-                            {more ? ` (${allChildren.length})` : ''}
+                            {/* viewAllCount: бодит агуулгын тоо (lib/navCounts.ts), үгүй бол нуугдсан холбоосын тоо */}
+                            {item.viewAllCount != null ? ` (${item.viewAllCount})` : more ? ` (${allChildren.length})` : ''}
                           </span>
                         }
                         onClick={closeMenu}
@@ -660,7 +661,12 @@ export default function Navbar({ sections }: { sections: NavSection[] }) {
                               <li>
                                 <ViewAllLink
                                   item={item}
-                                  label={textLabel('viewAll')}
+                                  label={
+                                    <>
+                                      {textLabel('viewAll')}
+                                      {item.viewAllCount != null ? ` (${item.viewAllCount})` : ''}
+                                    </>
+                                  }
                                   onClick={closeMenu}
                                   className={`inline-block pt-1 text-base font-bold ${GREEN}`}
                                 />

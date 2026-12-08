@@ -1,3 +1,4 @@
+import { UI } from './i18n/ui';
 import type { ShortsCategory, ShortsLang } from './shorts';
 
 // Богино бичлэгийн хэсгийн сэдвийн нэр, UI бичвэр сайтын 6 хэлээр (components/shorts/Shorts.tsx).
@@ -56,6 +57,13 @@ const NAMES: Record<string, Record<OtherLang, [string, string]>> = {
     ko: ['사원', '몽골의 사원'],
     ja: ['寺院', 'モンゴルの寺院'],
   },
+  // lib/i18n/ui.ts-ийн shorts.museums / shorts.museums.title
+  museums: Object.fromEntries(
+    (['en', 'zh-CN', 'ru', 'ko', 'ja'] as const).map((l) => [
+      l,
+      [UI['shorts.museums'][l] || UI['shorts.museums'].en, UI['shorts.museums.title'][l] || UI['shorts.museums.title'].en],
+    ])
+  ) as Record<OtherLang, [string, string]>,
 };
 
 // Сэдвийн нэр тухайн хэлээр. Орчуулга байхгүй бол англи, тэгээд монгол нэр.

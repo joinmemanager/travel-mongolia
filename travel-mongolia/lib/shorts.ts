@@ -62,7 +62,14 @@ export const SHORTS_CATEGORIES: ShortsCategory[] = [
   { slug: 'nature', tab: 'Байгалийн өв соёл', title: 'Монголын байгалийн өв соёл', fallback: { id: '4GG-iRIGOsc', title: 'Тамчийн хавцал' } },
   { slug: 'legends', tab: 'Домог, аман түүх', title: 'Монголын домог, аман түүх', fallback: { id: 'jjQDD2s4a88', title: 'Шар нохойн там' } },
   { slug: 'monasteries', tab: 'Сүм хийдүүд', title: 'Монголын сүм хийдүүд', fallback: { id: 'h1dhzBGfFqU', title: 'Хамрын хийд' } },
+  // 2026-12-08: музейн босоо бичлэг. Одоогоор зөвхөн монгол playlist (бусад хэлэнд langChain-аар монгол).
+  // /things-to-do/museums («Музейн бичлэгүүд»), музей бүрийн хуудас (lib/museumVideos.ts), цэсний «Музей, театр».
+  // Fallback бичлэггүй: API ажиллахгүй бол эдгээр хэсэг огт гарахгүй.
+  { slug: 'museums', tab: 'Музей', title: 'Монголын музейнүүд' },
 ];
+
+// Музейн бичлэгийн сэдэв (/stories/photo-video/museums)
+export const MUSEUMS_SHORTS_SLUG = 'museums';
 
 // Playlist-ийн утгаас ID: «PL…» ID-г шууд, YouTube-ийн холбоосоос (…?list=<ID>&…) list параметрийг.
 // Хоосон эсвэл танигдахгүй утга бол '' (тухайн хэлний playlist байхгүй гэж үзнэ).
