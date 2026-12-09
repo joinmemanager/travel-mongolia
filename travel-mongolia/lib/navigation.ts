@@ -75,7 +75,12 @@ const shortsChildren = (): NavItem[] =>
   }));
 
 // «Архив, түүхүүд»-ийн mega menu-д харагдах сэдвүүд (lib/shorts.ts slug)
-const FEATURED_SHORTS = ['traditions', 'historical-figures', 'buddhism', 'legends'];
+// («Мэдээний архив», «Бүх бичлэг» featured болсон тул 'buddhism', 'legends'-ийг хассан, MENU_CHILD_LIMIT = 5)
+const FEATURED_SHORTS = ['traditions', 'historical-figures'];
+
+// lib/news.ts NEWS_BASE, lib/videos.ts VIDEOS_BASE-тэй ижил (тэдгээр нь Contentful client импортолдог тул энд шууд)
+const NEWS_HREF = '/stories/news';
+const VIDEOS_HREF = '/videos';
 
 // «Захиалах»: цэсний гадна, header-ийн жижиг товч (components/Navbar.tsx). Footer-т ч бий.
 // Header-т (компьютер, гар утасны цэс) харуулах эсэх. 2026-11-23-нд эзэмшигчийн хүсэлтээр унтраасан;
@@ -140,8 +145,22 @@ export const MAIN_NAVIGATION: NavSection[] = [
           page('Өнөөгийн Монгол', 'Modern Mongolia', '/about/modern'),
         ],
       },
-      { mn: 'Археологийн өв', en: 'Archaeological Heritage', href: '/destination/heritage', status: 'live' },
-      { mn: 'ЮНЕСКО-гийн соёлын өв', en: 'UNESCO Cultural Heritage', href: '/about/culture', status: 'live' },
+      {
+        // 2026-12-09 (docs/plan/menu-orphans.md (б)): өвийн ангиллын хуудсууд (heritageCategory) зөвхөн hub-аас хүрдэг байсан
+        mn: 'Археологийн өв', en: 'Archaeological Heritage', href: '/destination/heritage', status: 'live',
+        children: [
+          page('Түүх, соёлын дурсгалт газрууд', 'Historical & Cultural Sites', '/destination/heritage/historical-sites'),
+          page('Хотын дурсгалт газрууд', 'City Monuments', '/destination/heritage/city-monuments'),
+        ],
+      },
+      {
+        // Өмнө нь /about/culture руу заадаг байсан; ЮНЕСКО-гийн жагсаалт нь /destination/heritage/unesco
+        mn: 'ЮНЕСКО-гийн соёлын өв', en: 'UNESCO Cultural Heritage', href: '/destination/heritage/unesco', status: 'live',
+        children: [
+          page('ЮНЕСКО-гийн дэлхийн өв', 'UNESCO World Heritage', '/destination/heritage/unesco'),
+          page('Соёл ба өв', 'Culture & Heritage', '/about/culture'),
+        ],
+      },
       {
         mn: 'Ёс, уламжлал', en: 'Customs & Traditions', href: '/about/people', status: 'live',
         children: [
@@ -180,9 +199,13 @@ export const MAIN_NAVIGATION: NavSection[] = [
       {
         // ia-plan.md 5в: /inspiration/stories, /inspiration/magazine нь /stories руу redirect (next.config.js)
         mn: 'Архив, түүхүүд', en: 'Archives & Stories', href: '/stories', status: 'live',
+        // 2026-12-09: «Мэдээний архив» (612 мэдээ) ямар ч холбоосгүй байсан (docs/plan/menu-orphans.md (а)).
+        // Mega menu-д 5 (MENU_CHILD_LIMIT) featured: Фото/видео, Мэдээний архив, Бүх бичлэг + FEATURED_SHORTS-ийн 2.
         children: [
           { mn: 'Фото/видео түүх', en: 'Photo & Video Stories', href: SHORTS_BASE, status: SHORTS_STATUS, featured: true },
+          top(page('Мэдээний архив', 'News Archive', NEWS_HREF)),
           ...shortsChildren().map((c) => (FEATURED_SHORTS.some((s) => c.href === shortsHref(s)) ? top(c) : c)),
+          top(page('Бүх бичлэг', 'All Videos', VIDEOS_HREF)),
         ],
       },
     ],
@@ -334,7 +357,11 @@ export const MAIN_NAVIGATION: NavSection[] = [
     en: 'Partnership & Impact',
     items: [
       // /impact/* дэд хуудсын оронд нэг хуудасны хэсгүүд рүү anchor-оор заана (ia-plan.md 5г)
-      { mn: 'Нутгийн хөгжил', en: 'Local Development', href: '/impact#local-impact', status: 'live' },
+      {
+        mn: 'Нутгийн хөгжил', en: 'Local Development', href: '/impact#local-impact', status: 'live',
+        // 2026-12-09: /local hub (нутгийн 126 профайл) цэсэнд байгаагүй (docs/plan/menu-orphans.md (б))
+        children: [page('Нутгийн Монгол — бүгд', 'Local Mongolia — All', '/local')],
+      },
       { mn: 'Хамтын төслүүд', en: 'Joint Projects', href: '/impact#projects', status: 'live' },
       {
         mn: 'Түнш байгууллагууд', en: 'Partner Organizations', href: '/impact#provinces', status: 'live',
@@ -395,6 +422,8 @@ export const SECTION_PAGE_NAV: NavItem[] = [
     children: [
       page('Нууц үзэсгэлэнт газрууд', 'Hidden Mongolia', '/inspiration/hidden'),
       page('Шилдэг жагсаалтууд', 'Top Lists', '/inspiration/top-lists'),
+      // /stories/news нь (sec-stories) route group-т: «Сэдвийн жагсаалт»-д мөр болж, идэвхтэй тэмдэглэгдэнэ
+      page('Мэдээний архив', 'News Archive', NEWS_HREF),
     ],
   },
   {
@@ -554,6 +583,8 @@ export const REDIRECTED_PATHS: Record<string, string> = {
   '/inspiration/magazine': '/stories',
   // Богино бичлэгийн хуучин хаяг (/stories/shorts/<slug> → /stories/photo-video/<slug>)
   '/stories/shorts': SHORTS_BASE,
+  // Аймгийн хуудастай давхардсан `destination` entry (next.config.js-д id хаяг нь ч бас)
+  '/destination/darkhan-uul': '/province/darkhan-uul',
 };
 
 // Preview (эсвэл local) орчин эсэх. SITE_ENV-ийг next.config.js build хийх үед server,

@@ -77,7 +77,8 @@ export const SITEMAP_QUERIES = {
   historyArticle: lean(['slug']),
   place: lean(['slug', 'category', 'body'], {}, ['body']),
   species: lean(['slug', 'ownPage', 'group', 'body'], {}, ['body']),
-  event: lean(['slug']),
+  // title: «[ЖИШЭЭ]» (SAMPLE_PREFIX) entry-г production дээр 404 тул sitemap-аас хасна (app/sitemap.ts)
+  event: lean(['slug', 'title']),
   cultureArticle: lean(['slug', 'section', 'body'], {}, ['body']),
   localProvider: lean(['slug', 'providerType', 'sourceUrl', 'story'], { 'fields.providerType': 'accommodation' }, ['story']),
 } as const;

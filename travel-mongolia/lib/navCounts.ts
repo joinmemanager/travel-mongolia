@@ -26,10 +26,29 @@ export function navCounts(): Promise<Counts> {
   return memo.value;
 }
 
-// countKey-тэй зүйлд viewAllCount-ийг бөглөнө (бусад нь өөрчлөгдөхгүй)
-export function withNavCounts(sections: NavSection[], counts: Counts): NavSection[] {
-  return sections.map((s) => ({
-    ...s,
-    items: s.items.map((i) => (i.countKey && counts[i.countKey] != null ? { ...i, viewAllCount: counts[i.countKey] } : i)),
-  }));
+const pathOf = (href: string) => href.split(/[?#]/)[0];
+
+// Контентгүй хуудас (lib/emptyPages.ts) руу заасан зүйлсийг хасна. Дэд цэсний өөрийнх нь хуудас хоосон ч
+// бусад 3-р түвшний холбоос үлдвэл баганыг хадгалж, href-ийг эхний үлдсэн холбоос руу шилжүүлнэ.
+function withoutEmpty(items: NavItem[], empty: Set<string>): NavItem[] {
+  if (empty.size === 0) return items;
+  const isEmpty = (i: NavItem) => empty.has(pathOf(i.href));
+  return items.flatMap((i) => {
+    const children = i.children?.filter((c) => !isEmpty(c));
+    if (!isEmpty(i)) return [children ? { ...i, children } : i];
+    if (!children?.length) return [];
+    return [{ ...i, href: children[0].href, children }];
+  });
+}
+
+// countKey-тэй зүйлд viewAllCount-ийг бөглөж, контентгүй хуудсуудыг (empty) хасна. Зүйлгүй болсон хэсэг хасагдана.
+export function withNavCounts(sections: NavSection[], counts: Counts, empty: Set<string> = new Set()): NavSection[] {
+  return sections
+    .map((s) => ({
+      ...s,
+      items: withoutEmpty(s.items, empty).map((i) =>
+        i.countKey && counts[i.countKey] != null ? { ...i, viewAllCount: counts[i.countKey] } : i
+      ),
+    }))
+    .filter((s) => s.items.length > 0);
 }

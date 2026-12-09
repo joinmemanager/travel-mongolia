@@ -1,7 +1,7 @@
 import { CMS_SOURCE } from '@/lib/contentful';
 import { sitemapEntries } from '@/lib/contentfulAll';
 import { entryKey } from '@/lib/entries';
-import { isUnpublishedPage } from '@/lib/navigation';
+import { isUnpublishedPage, REDIRECTED_PATHS } from '@/lib/navigation';
 import { isThinContent } from '@/lib/seo';
 import { CATEGORY_INFO, type PlaceCategory } from '@/lib/tourismPlaces';
 
@@ -40,6 +40,7 @@ export async function localizedUrls(): Promise<LocalizedUrl[]> {
     ...destinations.map((e) => ({ path: `/destination/${entryKey(e)}`, e })),
   ];
   return out
-    .filter(({ path, e }) => localesOf(e).length > 0 && !isUnpublishedPage(path))
+    // REDIRECTED_PATHS: /destination/darkhan-uul г.м. өөр хуудас руу 308
+    .filter(({ path, e }) => localesOf(e).length > 0 && !isUnpublishedPage(path) && !REDIRECTED_PATHS[path])
     .map(({ path, e }) => ({ path, locales: localesOf(e), lastmod: e.sys.updatedAt }));
 }

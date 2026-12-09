@@ -4,9 +4,11 @@ import type { MetadataRoute } from 'next';
 import { sitemapEntries } from '@/lib/contentfulAll';
 import { ACCOMMODATION_BASE, isDirectoryAccommodation } from '@/lib/accommodation';
 import { CULTURE_SECTIONS, type CultureSection } from '@/lib/cultureArticles';
+import { emptyPages } from '@/lib/emptyPages';
 import { entryKey } from '@/lib/entries';
 import { REPORTS_BASE } from '@/lib/internationalReports';
 import { isUnpublishedPage, REDIRECTED_PATHS } from '@/lib/navigation';
+import { SAMPLE_PREFIX } from '@/lib/localContent';
 import { NEWS_BASE } from '@/lib/news';
 import { PAGE_META } from '@/lib/pageMeta';
 import { articleHref, isArticleSection } from '@/lib/sectionArticles';
@@ -29,12 +31,13 @@ const placeBase = (c: PlaceCategory) => CATEGORY_INFO[c]?.base || '/destination/
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [shortsTopics, videos] = await Promise.all([getShortsTopics(), getVideos()]);
+  const [shortsTopics, videos, empty] = await Promise.all([getShortsTopics(), getVideos(), emptyPages()]);
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
-    // Production дээр live биш (draft/planned) хуудсыг sitemap-д оруулахгүй. Богино бичлэгийн хэсгийг доор.
+    // Production дээр live биш (draft/planned) болон контентгүй (lib/emptyPages.ts) хуудсыг sitemap-д оруулахгүй.
+    // Богино бичлэгийн хэсгийг доор.
     ...Object.keys(PAGE_META)
-      .filter((path) => !isUnpublishedPage(path) && !REDIRECTED_PATHS[path] && path !== SHORTS_BASE)
+      .filter((path) => !isUnpublishedPage(path) && !REDIRECTED_PATHS[path] && path !== SHORTS_BASE && !empty.has(path))
       .map((path) => ({
         url: `${SITE_URL}${path}`,
         changeFrequency: 'monthly' as const,
@@ -120,14 +123,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       )
       .filter(({ path }) => !isUnpublishedPage(path))
       .map(({ path, e }) => ({ url: `${SITE_URL}${path}`, lastModified: e.sys.updatedAt, priority: 0.5 })),
-    // TIC-ийн арга хэмжээ (event) мөн /recommendation/<slug> хаягтай
-    ...[...recommendations, ...events].map((e) => ({
+    // TIC-ийн арга хэмжээ (event) мөн /recommendation/<slug> хаягтай. «[ЖИШЭЭ]» entry production дээр 404
+    // (lib/localContent.ts isVisible) тул оруулахгүй; Payload-д entry хэвээр.
+    ...[...recommendations, ...events]
+      .filter((e) => !String(e.fields.title || '').startsWith(SAMPLE_PREFIX))
+      .map((e) => ({
       url: `${SITE_URL}/recommendation/${entryKey(e)}`,
       lastModified: e.sys.updatedAt,
       priority: 0.5,
     })),
     // Хуучин /destination/<id> хаяг slug хаяг руу redirect хийдэг тул sitemap-д slug хаяг
-    ...destinations.map((e) => ({
+    // Өөр хуудас руу redirect хийдэг нь (REDIRECTED_PATHS, жишээ нь /destination/darkhan-uul) орохгүй
+    ...destinations.filter((e) => !REDIRECTED_PATHS[`/destination/${entryKey(e)}`]).map((e) => ({
       url: `${SITE_URL}/destination/${entryKey(e)}`,
       lastModified: e.sys.updatedAt,
       priority: 0.7,
