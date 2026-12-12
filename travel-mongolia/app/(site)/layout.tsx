@@ -11,7 +11,7 @@ import Script from 'next/script';
 
 import AdSlot from '@/components/ads/AdSlot';
 import AdsRoot from '@/components/ads/AdsRoot';
-import Footer from '@/components/Footer';
+import SiteFooter from '@/components/SiteFooter';
 import SiteStatsSection from '@/components/SiteStatsSection';
 import { siteFont } from '@/lib/fonts';
 import {
@@ -126,7 +126,7 @@ export default function RootLayout({
           <AdSlot placement="footer-above" frame="px-4 py-10" />
           {/* Footer-ийн дээрх статистик: зочид (GA4) ба агуулгын тоо (components/SiteStats.tsx) */}
           <SiteStatsSection />
-          <Footer
+          <SiteFooter
             groups={visibleSections(
               // Footer цэс v2-оос өмнөхтэй ижил: «Төлөвлөх & захиалах» багана FOOTER_NAVIGATION-д шилжсэн
               FOOTER_NAVIGATION,

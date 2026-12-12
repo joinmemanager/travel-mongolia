@@ -5,6 +5,7 @@ import ImageCard from '@/components/design/ImageCard';
 import { IMAGES, type SiteImage } from '@/lib/images';
 import { liveHref } from '@/lib/navigation';
 import { SAMPLE_PREFIX } from '@/lib/localContent';
+import { getNewsList, NEWS_BASE, newsDate } from '@/lib/news';
 import { metaFor } from '@/lib/pageMeta';
 import {
   getStories,
@@ -57,7 +58,11 @@ function StoryCardView({ story }: { story: StoryCard }) {
 
 export default async function StoriesHubPage() {
   // Production дээр нийтлэгдээгүй хуудас руу заасан картыг харуулахгүй
-  const stories = (await getStories()).filter((s) => liveHref(s.href));
+  // Мэдээний архив (lib/news.ts): /stories/news-ийн жагсаалттай ижил query → Data Cache-ийг хуваалцана
+  const [stories, news] = await Promise.all([
+    getStories().then((all) => all.filter((s) => liveHref(s.href))),
+    liveHref(NEWS_BASE) ? getNewsList() : Promise.resolve([]),
+  ]);
   // Бүх ангилал харагдана. "[ЖИШЭЭ]"-ээс бусад түүхгүй ангилалд "Тун удахгүй" блок.
   const categories = STORY_CATEGORIES;
 
@@ -98,6 +103,44 @@ export default async function StoriesHubPage() {
                   <StoryCardView story={story} />
                 </li>
               ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Мэдээний архив (TIC): өмнө нь сайтын аль ч хуудаснаас холбоосгүй байсан (docs/plan/menu-orphans.md (а)) */}
+        {news.length > 0 && (
+          // id-гүй: «Сэдвийн жагсаалт»-д «Мэдээний архив» мөр (SECTION_PAGE_NAV) аль хэдийн бий, anchor давхардахгүй
+          <section>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 items-baseline mb-2">
+              <h2 className="text-2xl sm:text-3xl font-black text-neutral-900">Мэдээний архив</h2>
+              <span className="text-sm text-neutral-500">{news.length} мэдээ</span>
+            </div>
+            <p className="mb-6 max-w-3xl text-neutral-600">
+              touristinfocenter.mn сайтаас шилжүүлсэн аялал жуулчлал, соёл, байгалийн мэдээ.
+            </p>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {news.slice(0, 3).map((n) => (
+                <li key={n.id}>
+                  <Link
+                    href={`${NEWS_BASE}/${n.slug}`}
+                    className="block p-5 h-full rounded-3xl border border-neutral-200 hover:border-[#15803d] transition-colors"
+                  >
+                    {n.publishedDate && (
+                      <span className="block mb-2 text-xs font-semibold text-neutral-500">{newsDate(n.publishedDate)}</span>
+                    )}
+                    <span className="font-semibold text-neutral-900 line-clamp-3">{n.title}</span>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href={NEWS_BASE}
+                  className="flex items-center justify-between p-6 h-full rounded-3xl bg-[#15803d] text-white font-bold hover:bg-emerald-800 transition-colors"
+                >
+                  Бүх мэдээ ({news.length})
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </li>
             </ul>
           </section>
         )}

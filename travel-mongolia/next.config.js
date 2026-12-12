@@ -32,6 +32,13 @@ const nextConfig = {
       // Богино бичлэгийн хуучин хуудсууд → «Фото/видео түүх» хэсэг (lib/shorts.ts SHORTS_BASE)
       { source: '/stories/shorts', destination: '/stories/photo-video', permanent: true },
       { source: '/stories/shorts/:slug', destination: '/stories/photo-video/:slug', permanent: true },
+      // `destination` entry «Дархан-Уул» нь аймгийн хуудастай давхардсан (docs/plan/menu-orphans.md (в)). Slug хаяг
+      // болон нүүр хуудасны slider-ийн entry id хаяг хоёуланг нь шууд аймаг руу (redirect-ийн гинжгүй)
+      ...['darkhan-uul', '5z3JM5JvdnFX4cUieV9Mrc'].map((key) => ({
+        source: `/destination/${key}`,
+        destination: '/province/darkhan-uul',
+        permanent: true,
+      })),
       // Аймгийн нэрийн өөр бичлэгүүд (umnugovi, omnogovi г.м.) → сайтын slug, сумын хуудсуудтай нь.
       // Routing түвшинд: хуудас render, ISR, Contentful-аас хамааралгүй тогтвортой 308 (lib/provinceFacts.ts).
       // ASCII бус бичлэг (bayan-ölgii г.м.) хуудсан дахь redirect-ээр шилжинэ.
