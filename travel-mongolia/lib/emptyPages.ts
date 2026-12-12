@@ -1,13 +1,33 @@
-import { getExperiences, getProducts, getProviders } from './localContent';
+import { client } from './contentful';
+import { SAMPLE_PREFIX } from './localContent';
+import { isPreviewEnv } from './navigation';
 
-// Контентгүй (0 зүйлтэй) үед цэснээс нуугдаж, noindex, sitemap-гүй болох жагсаалт хуудсууд
+// Контентгүй (0 зүйлтэй) үед цэс, footer-оос нуугдаж, noindex, sitemap-гүй болох жагсаалт хуудсууд
 // (docs/plan/menu-orphans.md). Тоо 0-ээс их болмогц (Payload/Contentful-д нийтлэхэд) автоматаар буцаж гарна.
-// Тоолуур нь хуудас өөрөө ашигладаг ижил fetch (lib/localContent.ts) → Data Cache-ийг хуваалцана, Neon руу
-// нэмэлт query явахгүй (нийтлэх үед tag-аар хүчингүй болно).
+//
+// Хөнгөн query (2026-12-12): хуудасны бүтэн fetch (include 2, зураг, холбоос) 2 MB-аас хэтэрч Data Cache-д
+// хадгалагдахгүй, layout-ын дуудлага бүр DB руу явж болзошгүй тул энд зөвхөн id + нэр (include 0) асууна.
+// client.getEntries нь lib/contentful.ts-ийн Data Cache-тэй (төрлийн tag-аар нийтлэхэд хүчингүй болно).
+// Алдааг энд залгихгүй: throw болбол доорх compute() «тодорхойгүй» гэж үзээд хуудсыг нуухгүй.
+const titles = async (contentType: string, field: 'title' | 'name', filter: Record<string, string> = {}) => {
+  const res = await client.getEntries({
+    content_type: contentType,
+    select: ['sys.id', `fields.${field}`],
+    include: 0,
+    limit: 1000,
+    ...filter,
+  } as any);
+  return res.items.map((e: any) => String(e.fields?.[field] || ''));
+};
+
+// lib/localContent.ts isVisible-тэй ижил: «[ЖИШЭЭ]» entry production дээр харагдахгүй тул тоонд орохгүй
+const visibleCount = (names: string[]) =>
+  names.filter((n) => n && (isPreviewEnv() || !n.startsWith(SAMPLE_PREFIX))).length;
+
 const COUNTERS: Record<string, () => Promise<number>> = {
-  '/local/experiences': async () => (await getExperiences()).length,
-  '/local/guides': async () => (await getProviders()).filter((p) => p.providerType === 'guide').length,
-  '/local/products': async () => (await getProducts()).length,
+  '/local/experiences': async () => visibleCount(await titles('communityExperience', 'title')),
+  '/local/guides': async () => visibleCount(await titles('localProvider', 'name', { 'fields.providerType': 'guide' })),
+  '/local/products': async () => visibleCount(await titles('localProduct', 'name')),
 };
 
 // Layout бүх хуудсанд дууддаг тул процесс дотор богино хугацаанд нэг удаа тооцно (lib/navCounts.ts-тэй адил).

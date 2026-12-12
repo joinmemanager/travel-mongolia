@@ -17,7 +17,7 @@ import { notFound } from 'next/navigation';
 import { metadata as siteMetadata } from '@/app/(site)/layout';
 import AdSlot from '@/components/ads/AdSlot';
 import AdsRoot from '@/components/ads/AdsRoot';
-import Footer from '@/components/Footer';
+import SiteFooter from '@/components/SiteFooter';
 import { LanguageProvider } from '@/components/LanguageContext';
 import SiteNavbar from '@/components/SiteNavbar';
 import SiteStatsSection from '@/components/SiteStatsSection';
@@ -61,7 +61,7 @@ export default async function LangRootLayout({ children, params }: { children: R
             <AdSlot placement="footer-above" frame="px-4 py-10" />
             {/* Footer-ийн дээрх статистик: шошгууд lib/i18n/ui.ts-ийн stats.* (UiLangProvider-ийн хэлээр) */}
             <SiteStatsSection />
-            <Footer
+            <SiteFooter
               groups={visibleSections(FOOTER_NAVIGATION, preview)}
               legal={visibleItems(FOOTER_LEGAL, preview)}
               aboutHref={liveHref(ABOUT_US_HREF)}

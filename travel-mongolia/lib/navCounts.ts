@@ -41,6 +41,13 @@ function withoutEmpty(items: NavItem[], empty: Set<string>): NavItem[] {
   });
 }
 
+// Footer-т (components/SiteFooter.tsx): зөвхөн контентгүй хуудсуудыг хасна. Зүйлгүй болсон багана хасагдана.
+export function withoutEmptyPages(sections: NavSection[], empty: Set<string>): NavSection[] {
+  return sections
+    .map((s) => ({ ...s, items: withoutEmpty(s.items, empty) }))
+    .filter((s) => s.items.length > 0);
+}
+
 // countKey-тэй зүйлд viewAllCount-ийг бөглөж, контентгүй хуудсуудыг (empty) хасна. Зүйлгүй болсон хэсэг хасагдана.
 export function withNavCounts(sections: NavSection[], counts: Counts, empty: Set<string> = new Set()): NavSection[] {
   return sections
