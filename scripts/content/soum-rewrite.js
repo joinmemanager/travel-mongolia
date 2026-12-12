@@ -113,6 +113,14 @@ if (mode === 'build') {
       body = body.split(from).join(to.replace(/\{(\w+)\}/g, (_, k) => f[k]));
     }
     body = questionize(body, label);
+    // c.light: бичвэрт ҮСХ 2025-ын тоо аль хэдийн зөв байгаа (өмнө дахин бичсэн) — давхар хэсэг/FAQ нэмэхгүй, зөвхөн эх сурвалж
+    if (c.light) {
+      if (!/^## Эх сурвалж/m.test(body)) body = `${body.trimEnd()}\n\n${SRC}`;
+      const fields = [{ id: 'body', kind: 'richText', value: body.trimEnd() }];
+      for (const [fid, val] of Object.entries(c.fields || {})) fields.push({ id: fid, kind: fid === 'seoDescription' ? 'textarea' : 'text', value: val.replace(/\{(\w+)\}/g, (_, k) => f[k]) });
+      out.push(serializeEntry({ id: e.id, type: 'soum', url: c.url || '', fields }));
+      continue;
+    }
     if (c.noNso) {
       const faqMd = (c.faq || []).map(([q, a]) => `### ${q}\n\n${a}`).join('\n\n');
       if (faqMd) body = `${body.trimEnd()}\n\n## Түгээмэл асуулт\n\n${faqMd}`;
@@ -125,10 +133,11 @@ if (mode === 'build') {
     const where = /дүүрэг/.test(title) ? 'дүүрэгт' : / хот$/.test(title) ? 'хотод' : 'сумд';
     let sec = `## ${label} хэдэн хүн амтай${c.noLivestock ? ' вэ?' : ', хэдэн малтай вэ?'}\n\n2025 оны байдлаар ${label.replace(/ (сум|дүүрэг|хот)$/, '')} ${where} ${f.hh} өрхийн ${f.pop} хүн амьдардаг бөгөөд ${f.bags} ${unit}тай (ҮСХ).`;
     if (!c.noLivestock) sec += ` 2025 оны мал тооллогоор ${f.total} толгой малтай: адуу ${f.adu}, үхэр ${f.ukh}, тэмээ ${f.tem}, хонь ${f.khon}, ямаа ${f.yam} (ҮСХ).`;
+    // Хуудсанд ижил утгатай асуулт (жишээ нь «…сумд хэдэн хүн амьдардаг вэ?») аль хэдийн байвал давхар нэмэхгүй
     const faqItems = [
       ...(c.faq || []),
-      [`${label} хэдэн хүн амтай вэ?`, `2025 оны байдлаар ${f.pop} хүн, ${f.hh} өрх (ҮСХ).`],
-      [`${label} хэдэн ${unit}тай вэ?`, `${f.bags} ${unit} (ҮСХ, 2025).`],
+      ...(/^### .*хэдэн хүн (амтай|амьдардаг)/m.test(body) ? [] : [[`${label} хэдэн хүн амтай вэ?`, `2025 оны байдлаар ${f.pop} хүн, ${f.hh} өрх (ҮСХ).`]]),
+      ...(new RegExp(`^### .*хэдэн ${unit}тай`, 'm').test(body) ? [] : [[`${label} хэдэн ${unit}тай вэ?`, `${f.bags} ${unit} (ҮСХ, 2025).`]]),
     ];
     const hasFaq = /^## Түгээмэл асуулт/m.test(body);
     const faqMd = faqItems.map(([q, a]) => `### ${q}\n\n${a}`).join('\n\n');
