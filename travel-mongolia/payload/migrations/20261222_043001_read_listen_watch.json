@@ -1857,6 +1857,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_culture_article_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -2612,6 +2620,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__culture_article_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
@@ -4331,6 +4347,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_destination_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -5501,6 +5525,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__destination_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
@@ -10066,6 +10098,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_heritage_place_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -11119,6 +11159,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__heritage_place_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
           "type": "integer",
@@ -11940,6 +11988,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_history_article_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -12707,6 +12763,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__history_article_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
@@ -16434,6 +16498,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_place_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -17236,6 +17308,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__place_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
           "type": "integer",
@@ -17993,6 +18073,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_province_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "audio_file_id": {
           "name": "audio_file_id",
@@ -19130,6 +19218,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__province_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
@@ -21052,6 +21148,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "youtube_aspect": {
+          "name": "youtube_aspect",
+          "type": "enum_soum_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
+        },
         "audio_file_id": {
           "name": "audio_file_id",
           "type": "integer",
@@ -21849,6 +21953,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_youtube_aspect": {
+          "name": "version_youtube_aspect",
+          "type": "enum__soum_v_version_youtube_aspect",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'auto'"
         },
         "version_audio_file_id": {
           "name": "version_audio_file_id",
@@ -30123,6 +30235,15 @@
         "published"
       ]
     },
+    "public.enum_culture_article_youtube_aspect": {
+      "name": "enum_culture_article_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum__culture_article_v_version_published_locales": {
       "name": "enum__culture_article_v_version_published_locales",
       "schema": "public",
@@ -30162,6 +30283,15 @@
         "ru",
         "ko",
         "ja"
+      ]
+    },
+    "public.enum__culture_article_v_version_youtube_aspect": {
+      "name": "enum__culture_article_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum_culture_heritage_published_locales": {
@@ -30243,6 +30373,15 @@
         "published"
       ]
     },
+    "public.enum_destination_youtube_aspect": {
+      "name": "enum_destination_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum__destination_v_version_published_locales": {
       "name": "enum__destination_v_version_published_locales",
       "schema": "public",
@@ -30282,6 +30421,15 @@
         "ru",
         "ko",
         "ja"
+      ]
+    },
+    "public.enum__destination_v_version_youtube_aspect": {
+      "name": "enum__destination_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum_event_published_locales": {
@@ -30463,6 +30611,15 @@
         "published"
       ]
     },
+    "public.enum_heritage_place_youtube_aspect": {
+      "name": "enum_heritage_place_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum__heritage_place_v_version_published_locales": {
       "name": "enum__heritage_place_v_version_published_locales",
       "schema": "public",
@@ -30504,6 +30661,15 @@
         "ja"
       ]
     },
+    "public.enum__heritage_place_v_version_youtube_aspect": {
+      "name": "enum__heritage_place_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum_history_article_published_locales": {
       "name": "enum_history_article_published_locales",
       "schema": "public",
@@ -30535,6 +30701,15 @@
       "values": [
         "draft",
         "published"
+      ]
+    },
+    "public.enum_history_article_youtube_aspect": {
+      "name": "enum_history_article_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum__history_article_v_version_published_locales": {
@@ -30580,6 +30755,15 @@
         "ru",
         "ko",
         "ja"
+      ]
+    },
+    "public.enum__history_article_v_version_youtube_aspect": {
+      "name": "enum__history_article_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum_local_product_published_locales": {
@@ -30742,6 +30926,15 @@
         "published"
       ]
     },
+    "public.enum_place_youtube_aspect": {
+      "name": "enum_place_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum__place_v_version_published_locales": {
       "name": "enum__place_v_version_published_locales",
       "schema": "public",
@@ -30788,6 +30981,15 @@
         "ja"
       ]
     },
+    "public.enum__place_v_version_youtube_aspect": {
+      "name": "enum__place_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum_province_published_locales": {
       "name": "enum_province_published_locales",
       "schema": "public",
@@ -30805,6 +31007,15 @@
       "values": [
         "draft",
         "published"
+      ]
+    },
+    "public.enum_province_youtube_aspect": {
+      "name": "enum_province_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum__province_v_version_published_locales": {
@@ -30836,6 +31047,15 @@
         "ru",
         "ko",
         "ja"
+      ]
+    },
+    "public.enum__province_v_version_youtube_aspect": {
+      "name": "enum__province_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum_recommendation_published_locales": {
@@ -30907,6 +31127,15 @@
         "published"
       ]
     },
+    "public.enum_soum_youtube_aspect": {
+      "name": "enum_soum_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
+      ]
+    },
     "public.enum__soum_v_version_published_locales": {
       "name": "enum__soum_v_version_published_locales",
       "schema": "public",
@@ -30936,6 +31165,15 @@
         "ru",
         "ko",
         "ja"
+      ]
+    },
+    "public.enum__soum_v_version_youtube_aspect": {
+      "name": "enum__soum_v_version_youtube_aspect",
+      "schema": "public",
+      "values": [
+        "auto",
+        "landscape",
+        "portrait"
       ]
     },
     "public.enum_species_published_locales": {
@@ -31293,6 +31531,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "e07dcebc-be59-4aae-8ae4-5c329477fafb",
+  "id": "de721f21-25f7-4bc5-8eee-c8ad7f53775d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

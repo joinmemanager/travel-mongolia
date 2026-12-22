@@ -13,6 +13,8 @@ export interface RlwChapter {
 
 export interface RlwMedia {
   youtubeId?: string;
+  // Босоо (9:16) бичлэг: Shorts холбоос эсвэл youtubeAspect = 'portrait'
+  videoPortrait?: boolean;
   videoSeconds?: number;
   audioUrl?: string;
   audioType?: string;
@@ -50,6 +52,14 @@ const seconds = (v: unknown): number | undefined => {
   return Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
 };
 
+// Бичлэгийн харьцаа: youtubeAspect (auto | landscape = 16:9 | portrait = 9:16). auto бол /shorts/ холбоос → 9:16, бусад 16:9.
+export const YOUTUBE_ASPECTS = ['auto', 'landscape', 'portrait'] as const;
+export function isPortraitVideo(url: unknown, aspect: unknown): boolean {
+  if (aspect === 'portrait') return true;
+  if (aspect === 'landscape') return false;
+  return typeof url === 'string' && /\/shorts\//i.test(url);
+}
+
 // Минутаар (товчны «· N мин»): 1-ээс бага бол 1
 export const minutesOf = (s?: number) => (s ? Math.max(1, Math.round(s / 60)) : undefined);
 
@@ -65,14 +75,14 @@ export function rlwOf(fields: any): RlwMedia | undefined {
     .filter((c: RlwChapter) => Number.isFinite(c.start) && c.start >= 0)
     .sort((x: RlwChapter, y: RlwChapter) => x.start - y.start);
   return {
-    ...(youtubeId ? { youtubeId, videoSeconds: seconds(fields.youtubeDuration) } : {}),
+    ...(youtubeId ? { youtubeId, videoSeconds: seconds(fields.youtubeDuration), videoPortrait: isPortraitVideo(fields.youtubeUrl, fields.youtubeAspect) } : {}),
     ...(audioUrl ? { audioUrl, audioType: a.mimeType || undefined, audioSeconds: seconds(fields.audioDuration) } : {}),
     chapters: audioUrl ? chapters : [],
   };
 }
 
 // Payload-ийн талбарын нэрс (payloadSource энэ жагсаалтаар хуулна)
-export const RLW_FIELD_NAMES = ['youtubeUrl', 'youtubeDuration', 'audioFile', 'audioDuration', 'audioChapters'] as const;
+export const RLW_FIELD_NAMES = ['youtubeUrl', 'youtubeDuration', 'youtubeAspect', 'audioFile', 'audioDuration', 'audioChapters'] as const;
 
 // Энэ горимтой collection-ууд (payload/collections.ts)
 export const RLW_COLLECTIONS = ['province', 'soum', 'place', 'heritagePlace', 'historyArticle', 'cultureArticle', 'destination'];

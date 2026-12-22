@@ -111,7 +111,7 @@ export default function RlwClient({
 
       {mode === 'watch' && media.youtubeId && (
         <div className={barClassName}>
-          <WatchPanel id={media.youtubeId} labels={labels} onRead={() => choose('read')} />
+          <WatchPanel id={media.youtubeId} portrait={!!media.videoPortrait} labels={labels} onRead={() => choose('read')} />
         </div>
       )}
 
@@ -128,8 +128,14 @@ export default function RlwClient({
 
 // ------------------------------------------------------------------ Үзэх: lite YouTube (facade)
 // Дарах хүртэл iframe ачаалахгүй (зөвхөн i.ytimg.com-ийн нэг зураг), дарахад youtube-nocookie-ийн тоглуулагч autoplay.
-function WatchPanel({ id, labels, onRead }: { id: string; labels: RlwLabels; onRead: () => void }) {
+// Босоо (Shorts, 9:16) бичлэг: 9:16 хүрээ голдоо, өндөр нь дэлгэцийн 80%-иас хэтрэхгүй (өргөн = min(100%, 80svh·9/16)),
+// тиймээс хар зурвасгүй. Зураг: босоо oar2, алга бол hqdefault (4:3, хажуудаа хар)-ийг object-cover-оор голоос нь тайрна.
+const PORTRAIT_BOX: React.CSSProperties = { width: 'min(100%, calc(80svh * 9 / 16))', aspectRatio: '9 / 16' };
+function WatchPanel({ id, portrait, labels, onRead }: { id: string; portrait: boolean; labels: RlwLabels; onRead: () => void }) {
   const [playing, setPlaying] = useState(false);
+  // Босоо бичлэгт YouTube-ийн босоо thumbnail (oar2, Shorts-д л байдаг); алга бол (404 эсвэл 120px-ийн саарал орлуулга) hqdefault
+  const [thumb, setThumb] = useState(portrait ? 'oar2' : 'hqdefault');
+  const fallback = () => setThumb('hqdefault');
   const warm = useRef(false);
   // Хулгана дээр нь очиход холболтыг урьдчилан нээнэ (дарахад хурдан эхэлнэ)
   const preconnect = () => {
@@ -143,8 +149,12 @@ function WatchPanel({ id, labels, onRead }: { id: string; labels: RlwLabels; onR
     }
   };
   return (
-    <div className="mb-10">
-      <div className="overflow-hidden relative w-full bg-black rounded-2xl shadow-sm aspect-video">
+    <div className={portrait ? 'mb-10 flex flex-col items-center' : 'mb-10'}>
+      <div
+        data-rlw-aspect={portrait ? '9:16' : '16:9'}
+        style={portrait ? PORTRAIT_BOX : undefined}
+        className={`overflow-hidden relative bg-black rounded-2xl shadow-sm ${portrait ? 'mx-auto' : 'w-full aspect-video'}`}
+      >
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
@@ -165,10 +175,12 @@ function WatchPanel({ id, labels, onRead }: { id: string; labels: RlwLabels; onR
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+              src={`https://i.ytimg.com/vi/${id}/${thumb}.jpg`}
               alt=""
-              width={480}
-              height={360}
+              width={portrait ? 270 : 480}
+              height={portrait ? 480 : 360}
+              onError={thumb !== 'hqdefault' ? fallback : undefined}
+              onLoad={(e) => thumb !== 'hqdefault' && e.currentTarget.naturalWidth <= 120 && fallback()}
               decoding="async"
               className="object-cover absolute inset-0 w-full h-full"
             />

@@ -203,6 +203,22 @@ const rlwFields: Field[] = [
         admin: { step: 1, description: 'Заавал биш. Товч дээр «Үзэх · N мин» гэж харагдана (жишээ: 4 мин 30 сек = 270).' },
       },
       {
+        name: 'youtubeAspect',
+        label: 'Бичлэгийн харьцаа',
+        type: 'select',
+        localized: true,
+        defaultValue: 'auto',
+        options: [
+          { label: 'Автомат (Shorts холбоос → 9:16, бусад 16:9)', value: 'auto' },
+          { label: '16:9 (хэвтээ)', value: 'landscape' },
+          { label: '9:16 (босоо)', value: 'portrait' },
+        ],
+        admin: {
+          description:
+            'Анхдагч «Автомат». youtube.com/watch?v=… хэлбэрээр оруулсан босоо бичлэгт «9:16» сонгоно — тоглуулагч голдоо, дэлгэцийн өндрөөс хэтрэхгүй гарна.',
+        },
+      },
+      {
         name: 'audioFile',
         label: 'Аудио файл (Сонсох)',
         type: 'upload',

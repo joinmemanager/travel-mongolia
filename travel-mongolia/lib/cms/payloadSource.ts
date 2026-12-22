@@ -118,6 +118,7 @@ class Collector {
     if (RLW_COLLECTIONS.includes(collection)) {
       if (typeof doc.youtubeUrl === 'string' && doc.youtubeUrl.trim()) fields.youtubeUrl = doc.youtubeUrl.trim();
       if (typeof doc.youtubeDuration === 'number') fields.youtubeDuration = doc.youtubeDuration;
+      if (typeof doc.youtubeAspect === 'string') fields.youtubeAspect = doc.youtubeAspect;
       const a = doc.audioFile;
       if (a && typeof a === 'object' && a.url) fields.audioFile = { url: a.url, mimeType: a.mimeType, filesize: a.filesize };
       if (typeof doc.audioDuration === 'number') fields.audioDuration = doc.audioDuration;

@@ -6,7 +6,7 @@ import * as migration_20261124_024919_team from './20261124_024919_team';
 import * as migration_20261130_055816_team_v2 from './20261130_055816_team_v2';
 import * as migration_20261202_021736_ads from './20261202_021736_ads';
 import * as migration_20261208_021107_ad_wide from './20261208_021107_ad_wide';
-import * as migration_20261222_025618_read_listen_watch from './20261222_025618_read_listen_watch';
+import * as migration_20261222_043001_read_listen_watch from './20261222_043001_read_listen_watch';
 
 export const migrations = [
   {
@@ -50,8 +50,8 @@ export const migrations = [
     name: '20261208_021107_ad_wide',
   },
   {
-    up: migration_20261222_025618_read_listen_watch.up,
-    down: migration_20261222_025618_read_listen_watch.down,
-    name: '20261222_025618_read_listen_watch'
+    up: migration_20261222_043001_read_listen_watch.up,
+    down: migration_20261222_043001_read_listen_watch.down,
+    name: '20261222_043001_read_listen_watch'
   },
 ];

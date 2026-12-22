@@ -2,7 +2,21 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   CREATE TABLE "culture_article_audio_chapters" (
+   CREATE TYPE "public"."enum_culture_article_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__culture_article_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_destination_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__destination_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_heritage_place_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__heritage_place_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_history_article_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__history_article_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_place_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__place_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_province_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__province_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum_soum_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TYPE "public"."enum__soum_v_version_youtube_aspect" AS ENUM('auto', 'landscape', 'portrait');
+  CREATE TABLE "culture_article_audio_chapters" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"_locale" "_locales" NOT NULL,
@@ -155,58 +169,72 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   ALTER TABLE "culture_article_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "culture_article_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "culture_article_locales" ADD COLUMN "youtube_aspect" "enum_culture_article_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "culture_article_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "culture_article_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_culture_article_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_culture_article_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_culture_article_v_locales" ADD COLUMN "version_youtube_aspect" "enum__culture_article_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_culture_article_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_culture_article_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "destination_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "destination_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "destination_locales" ADD COLUMN "youtube_aspect" "enum_destination_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "destination_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "destination_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_destination_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_destination_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_destination_v_locales" ADD COLUMN "version_youtube_aspect" "enum__destination_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_destination_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_destination_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "heritage_place_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "heritage_place_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "heritage_place_locales" ADD COLUMN "youtube_aspect" "enum_heritage_place_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "heritage_place_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "heritage_place_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_heritage_place_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_heritage_place_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_heritage_place_v_locales" ADD COLUMN "version_youtube_aspect" "enum__heritage_place_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_heritage_place_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_heritage_place_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "history_article_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "history_article_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "history_article_locales" ADD COLUMN "youtube_aspect" "enum_history_article_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "history_article_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "history_article_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_history_article_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_history_article_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_history_article_v_locales" ADD COLUMN "version_youtube_aspect" "enum__history_article_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_history_article_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_history_article_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "place_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "place_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "place_locales" ADD COLUMN "youtube_aspect" "enum_place_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "place_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "place_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_place_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_place_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_place_v_locales" ADD COLUMN "version_youtube_aspect" "enum__place_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_place_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_place_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "province_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "province_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "province_locales" ADD COLUMN "youtube_aspect" "enum_province_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "province_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "province_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_province_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_province_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_province_v_locales" ADD COLUMN "version_youtube_aspect" "enum__province_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_province_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_province_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "soum_locales" ADD COLUMN "youtube_url" varchar;
   ALTER TABLE "soum_locales" ADD COLUMN "youtube_duration" numeric;
+  ALTER TABLE "soum_locales" ADD COLUMN "youtube_aspect" "enum_soum_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "soum_locales" ADD COLUMN "audio_file_id" integer;
   ALTER TABLE "soum_locales" ADD COLUMN "audio_duration" numeric;
   ALTER TABLE "_soum_v_locales" ADD COLUMN "version_youtube_url" varchar;
   ALTER TABLE "_soum_v_locales" ADD COLUMN "version_youtube_duration" numeric;
+  ALTER TABLE "_soum_v_locales" ADD COLUMN "version_youtube_aspect" "enum__soum_v_version_youtube_aspect" DEFAULT 'auto';
   ALTER TABLE "_soum_v_locales" ADD COLUMN "version_audio_file_id" integer;
   ALTER TABLE "_soum_v_locales" ADD COLUMN "version_audio_duration" numeric;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "audio_id" integer;
@@ -333,35 +361,35 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "soum_audio_chapters" CASCADE;
   DROP TABLE "_soum_v_version_audio_chapters" CASCADE;
   DROP TABLE "audio" CASCADE;
-  ALTER TABLE "culture_article_locales" DROP CONSTRAINT "culture_article_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "culture_article_locales" DROP CONSTRAINT IF EXISTS "culture_article_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_culture_article_v_locales" DROP CONSTRAINT "_culture_article_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_culture_article_v_locales" DROP CONSTRAINT IF EXISTS "_culture_article_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "destination_locales" DROP CONSTRAINT "destination_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "destination_locales" DROP CONSTRAINT IF EXISTS "destination_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_destination_v_locales" DROP CONSTRAINT "_destination_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_destination_v_locales" DROP CONSTRAINT IF EXISTS "_destination_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "heritage_place_locales" DROP CONSTRAINT "heritage_place_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "heritage_place_locales" DROP CONSTRAINT IF EXISTS "heritage_place_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_heritage_place_v_locales" DROP CONSTRAINT "_heritage_place_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_heritage_place_v_locales" DROP CONSTRAINT IF EXISTS "_heritage_place_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "history_article_locales" DROP CONSTRAINT "history_article_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "history_article_locales" DROP CONSTRAINT IF EXISTS "history_article_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_history_article_v_locales" DROP CONSTRAINT "_history_article_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_history_article_v_locales" DROP CONSTRAINT IF EXISTS "_history_article_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "place_locales" DROP CONSTRAINT "place_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "place_locales" DROP CONSTRAINT IF EXISTS "place_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_place_v_locales" DROP CONSTRAINT "_place_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_place_v_locales" DROP CONSTRAINT IF EXISTS "_place_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "province_locales" DROP CONSTRAINT "province_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "province_locales" DROP CONSTRAINT IF EXISTS "province_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_province_v_locales" DROP CONSTRAINT "_province_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_province_v_locales" DROP CONSTRAINT IF EXISTS "_province_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "soum_locales" DROP CONSTRAINT "soum_locales_audio_file_id_audio_id_fk";
+  ALTER TABLE "soum_locales" DROP CONSTRAINT IF EXISTS "soum_locales_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "_soum_v_locales" DROP CONSTRAINT "_soum_v_locales_version_audio_file_id_audio_id_fk";
+  ALTER TABLE "_soum_v_locales" DROP CONSTRAINT IF EXISTS "_soum_v_locales_version_audio_file_id_audio_id_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_audio_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_audio_fk";
   
   DROP INDEX "culture_article_audio_file_idx";
   DROP INDEX "_culture_article_v_version_version_audio_file_idx";
@@ -380,59 +408,87 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP INDEX "payload_locked_documents_rels_audio_id_idx";
   ALTER TABLE "culture_article_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "culture_article_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "culture_article_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "culture_article_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "culture_article_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_culture_article_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_culture_article_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_culture_article_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_culture_article_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_culture_article_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "destination_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "destination_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "destination_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "destination_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "destination_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_destination_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_destination_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_destination_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_destination_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_destination_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "heritage_place_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "heritage_place_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "heritage_place_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "heritage_place_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "heritage_place_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_heritage_place_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_heritage_place_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_heritage_place_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_heritage_place_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_heritage_place_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "history_article_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "history_article_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "history_article_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "history_article_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "history_article_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_history_article_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_history_article_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_history_article_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_history_article_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_history_article_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "place_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "place_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "place_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "place_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "place_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_place_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_place_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_place_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_place_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_place_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "province_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "province_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "province_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "province_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "province_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_province_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_province_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_province_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_province_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_province_v_locales" DROP COLUMN "version_audio_duration";
   ALTER TABLE "soum_locales" DROP COLUMN "youtube_url";
   ALTER TABLE "soum_locales" DROP COLUMN "youtube_duration";
+  ALTER TABLE "soum_locales" DROP COLUMN "youtube_aspect";
   ALTER TABLE "soum_locales" DROP COLUMN "audio_file_id";
   ALTER TABLE "soum_locales" DROP COLUMN "audio_duration";
   ALTER TABLE "_soum_v_locales" DROP COLUMN "version_youtube_url";
   ALTER TABLE "_soum_v_locales" DROP COLUMN "version_youtube_duration";
+  ALTER TABLE "_soum_v_locales" DROP COLUMN "version_youtube_aspect";
   ALTER TABLE "_soum_v_locales" DROP COLUMN "version_audio_file_id";
   ALTER TABLE "_soum_v_locales" DROP COLUMN "version_audio_duration";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "audio_id";`)
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "audio_id";
+  DROP TYPE "public"."enum_culture_article_youtube_aspect";
+  DROP TYPE "public"."enum__culture_article_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_destination_youtube_aspect";
+  DROP TYPE "public"."enum__destination_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_heritage_place_youtube_aspect";
+  DROP TYPE "public"."enum__heritage_place_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_history_article_youtube_aspect";
+  DROP TYPE "public"."enum__history_article_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_place_youtube_aspect";
+  DROP TYPE "public"."enum__place_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_province_youtube_aspect";
+  DROP TYPE "public"."enum__province_v_version_youtube_aspect";
+  DROP TYPE "public"."enum_soum_youtube_aspect";
+  DROP TYPE "public"."enum__soum_v_version_youtube_aspect";`)
 }
