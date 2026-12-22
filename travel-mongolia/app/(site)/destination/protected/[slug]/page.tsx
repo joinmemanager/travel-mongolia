@@ -71,6 +71,7 @@ export default async function ProtectedPlacePage({ params }: Props) {
 
   return (
     <PlaceTemplate
+      media={p.media}
       image={{ src: p.image?.src || IMAGES.whiteHorse.src, alt: p.image?.alt || p.title, credit: p.image?.credit }}
       title={p.title}
       subtitle={[cat.label, p.provinceTitle].filter(Boolean).join(' · ')}

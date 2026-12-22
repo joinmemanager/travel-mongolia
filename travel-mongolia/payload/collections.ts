@@ -14,6 +14,7 @@ import { APIError } from 'payload';
 import { totpAccess } from 'payload-totp';
 
 import { TRANSLATION_LOCALES } from '../lib/i18n/locales';
+import { RLW_COLLECTIONS, youtubeIdOf } from '../lib/readListenWatch';
 import { CF_SCHEMA, type CfField } from './cfSchema';
 import { revalidateAfterChange, revalidateAfterDelete, stampCreatedAt } from './hooks';
 import { ADMIN_2FA_ENABLED } from './security/totpOptions';
@@ -172,6 +173,70 @@ const systemFields: Field[] = [
   { name: 'cfVersion', type: 'number', admin: { position: 'sidebar', readOnly: true, hidden: true } },
 ];
 
+// «Унших / Сонсох / Үзэх» (lib/readListenWatch.ts, components/rlw/): гол хуудсуудын бичлэг, аудио. Бүгд localized —
+// англи хуудсанд өөр бичлэг/аудио тавьж болно, хоосон бол монголынх. Collapsible нь DB-ийн баганын нэрийг өөрчлөхгүй.
+const rlwFields: Field[] = [
+  {
+    type: 'collapsible',
+    label: 'Унших / Сонсох / Үзэх',
+    admin: {
+      initCollapsed: true,
+      description:
+        'Хуудасны гарчгийн доор «Сонсох», «Үзэх» товч гаргана. Бичлэг ч, аудио ч байхгүй бол товч огт гарахгүй (зөвхөн бичвэр).',
+    },
+    fields: [
+      {
+        name: 'youtubeUrl',
+        label: 'YouTube бичлэг (Үзэх)',
+        type: 'text',
+        localized: true,
+        validate: (value: unknown) =>
+          !value || !!youtubeIdOf(value) || 'YouTube-ийн холбоос танигдсангүй (youtube.com/watch?v=…, youtu.be/…, /shorts/…)',
+        admin: { description: 'YouTube-ийн холбоос. «Үзэх» дарахад бичвэрийн оронд том тоглуулагч гарна.' },
+      },
+      {
+        name: 'youtubeDuration',
+        label: 'Бичлэгийн урт (секунд)',
+        type: 'number',
+        localized: true,
+        min: 0,
+        admin: { step: 1, description: 'Заавал биш. Товч дээр «Үзэх · N мин» гэж харагдана (жишээ: 4 мин 30 сек = 270).' },
+      },
+      {
+        name: 'audioFile',
+        label: 'Аудио файл (Сонсох)',
+        type: 'upload',
+        relationTo: 'audio',
+        localized: true,
+        admin: { description: 'Хуудасны бичвэрийг уншсан аудио (mp3/m4a). Байвал «Сонсох» товч гарна.' },
+      },
+      {
+        name: 'audioDuration',
+        label: 'Аудионы урт (секунд)',
+        type: 'number',
+        localized: true,
+        min: 0,
+        admin: { step: 1, description: 'Товч дээр «Сонсох · N мин» гэж харагдана.' },
+      },
+      {
+        name: 'audioChapters',
+        label: 'Аудионы бүлгүүд',
+        labels: { singular: 'Бүлэг', plural: 'Бүлгүүд' },
+        type: 'array',
+        localized: true,
+        admin: {
+          description:
+            'Бичвэрийн (тайлбар/body) H2 гарчиг (H2 байхгүй бол хамгийн том гарчиг) бүрийн аудио эхлэх секунд, гарчгийн дарааллаар (1-р мөр = бичвэрийн 1-р H2; эхний гарчгийн өмнөх оршил 0-ээс). Тоглуулагчаас бүлгээр үсэрч, «Агуулга»-д одоо сонсож буй хэсэг тодорно.',
+        },
+        fields: [
+          { name: 'start', label: 'Эхлэх секунд', type: 'number', required: true, min: 0, admin: { step: 1 } },
+          { name: 'title', label: 'Бүлгийн нэр', type: 'text', admin: { description: 'Хоосон бол хуудасны тухайн H2-ийн бичвэр.' } },
+        ],
+      },
+    ],
+  },
+];
+
 export const contentCollections: CollectionConfig[] = Object.entries(CF_SCHEMA).map(([slug, type]) => ({
   slug,
   labels: { singular: type.name, plural: type.name },
@@ -189,8 +254,31 @@ export const contentCollections: CollectionConfig[] = Object.entries(CF_SCHEMA).
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
   },
-  fields: [...type.fields.map(toField), ...systemFields],
+  fields: [...type.fields.map(toField), ...(RLW_COLLECTIONS.includes(slug) ? rlwFields : []), ...systemFields],
 }));
+
+// Аудио («Сонсох», lib/readListenWatch.ts). Зургаас (media) тусдаа: media-гийн хэмжээ үүсгэх (sharp) тохиргоо, image/*
+// хязгаар хэвээр. R2-тэй үед prefix 'audio' (payload.config.ts). Файлын хэмжээ: config-ийн upload.limits (25 MB),
+// браузераас шууд R2 руу (clientUploads) тул Vercel-ийн 4.5 MB хязгаар хамаарахгүй.
+export const audio: CollectionConfig = {
+  slug: 'audio',
+  labels: { singular: 'Аудио', plural: 'Аудио файлууд' },
+  admin: {
+    group: 'Зураг',
+    useAsTitle: 'title',
+    defaultColumns: ['filename', 'title', 'updatedAt'],
+    description: 'Хуудасны «Сонсох» товчны аудио. Хуудаст холбохдоо тухайн хуудасны «Унших / Сонсох / Үзэх» хэсгээс сонгоно.',
+  },
+  access: { read: () => true, create: isEditor, update: canUpdate, delete: isAdmin },
+  custom: publicRead,
+  upload: {
+    staticDir: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.payload-audio'),
+    mimeTypes: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/webm'],
+  },
+  fields: [
+    { name: 'title', label: 'Нэр', type: 'text', admin: { description: 'Жишээ: «Архангай аймаг — монгол уншлага».' } },
+  ],
+};
 
 // Зураг: Contentful asset-ийн title → alt текст, description → тайлбар/кредит («Зураг: …» мөр, lib/imageCredit.ts).
 // Хэмжээнүүд upload хийхэд НЭГ удаа үүснэ (runtime-д хувиргалт хийхгүй). Нэр нь тогтмол: <файл>-w960.webp,

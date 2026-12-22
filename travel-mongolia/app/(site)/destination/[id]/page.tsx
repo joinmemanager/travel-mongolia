@@ -17,6 +17,7 @@ import { getRelatedItems, linkIds } from '@/lib/related';
 import { pageMetadata, richTextToPlain, truncate } from '@/lib/seo';
 import { photoSrc } from '@/lib/images';
 import { mergedPlaceFacts } from '@/lib/tourismPlaces';
+import { rlwOf } from '@/lib/readListenWatch';
 import { productionStaticParams } from '@/lib/navigation';
 import { localizeMeta, pageLang, publishedLocalesOf, requireTranslation, translatedItems } from '@/lib/i18n/page';
 
@@ -98,6 +99,7 @@ export default async function DestinationDetailPage({ params }: Props) {
     <PlaceTemplate
       image={{ src: imageUrl, alt: fields.title || 'Destination' }}
       title={fields.title || 'Destination'}
+      media={rlwOf(fields)}
       back={{ href: '/#highlights', label: t('place.backHome') }}
       analytics={{ content_type: 'destination', content_id: entryKey(destination), province: placeFields.province || '' }}
       bookings={isMn ? <RelatedBookings items={related} campaign="destination" contentId={entryKey(destination)} /> : undefined}

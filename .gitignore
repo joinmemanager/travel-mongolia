@@ -51,6 +51,7 @@ yarn.lock
 # Payload CMS (feat/payload): локал DB (PGlite), локал зураг, хэрэгслүүд (pnpm, node shim)
 /travel-mongolia/.payload-db/
 /travel-mongolia/.payload-media/
+/travel-mongolia/.payload-audio/
 /.tools/
 
 # Орчуулгын скриптийн хамаарал

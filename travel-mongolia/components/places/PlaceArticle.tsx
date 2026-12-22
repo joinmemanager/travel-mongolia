@@ -7,6 +7,7 @@ import React from 'react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import PlaceFacts from '@/components/places/PlaceFacts';
 import RichText from '@/components/RichText';
+import ReadListenWatch from '@/components/rlw/ReadListenWatch';
 import { ShortsRow } from '@/components/shorts/Shorts';
 import { localizeMeta, pageLang, requireTranslation, translatedItems } from '@/lib/i18n/page';
 import type { UiKey } from '@/lib/i18n/ui';
@@ -102,13 +103,15 @@ export default async function PlaceArticle({ slug, cfg }: { slug: string; cfg: P
       </Link>
       <h1 className="mb-8 text-3xl font-black tracking-tight leading-tight sm:text-5xl text-neutral-900">{p.title}</h1>
 
-      <div className="mb-8">
-        <PlaceFacts place={p} />
-      </div>
+      <ReadListenWatch media={p.media} title={p.title}>
+        <div className="mb-8">
+          <PlaceFacts place={p} />
+        </div>
 
-      <div className="text-neutral-700">
-        <RichText document={p.body} withAd />
-      </div>
+        <div className="text-neutral-700">
+          <RichText document={p.body} withAd />
+        </div>
+      </ReadListenWatch>
 
       {videos.length > 0 && (
         <section id="videos" aria-labelledby="museum-videos-heading" className="pt-8 mt-12 border-t border-neutral-200">

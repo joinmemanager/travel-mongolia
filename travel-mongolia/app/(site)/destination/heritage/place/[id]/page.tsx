@@ -16,6 +16,7 @@ import { isThinContent, NOINDEX, pageMetadata, richTextToPlain, SITE_URL, trunca
 import { creditOf } from '@/lib/imageCredit';
 import { photoSrc } from '@/lib/images';
 import { mergedPlaceFacts } from '@/lib/tourismPlaces';
+import { rlwOf } from '@/lib/readListenWatch';
 import { productionStaticParams } from '@/lib/navigation';
 import { localizeMeta, pageLang, publishedLocalesOf, requireTranslation, translatedItems } from '@/lib/i18n/page';
 
@@ -128,6 +129,7 @@ export default async function HeritagePlaceDetailPage({
       image={{ src: imgUrl, alt: f.name || '', credit: creditOf(f.image) }}
       title={f.name}
       subtitle={f.region}
+      media={rlwOf(f)}
       back={{ href: lp('/destination/heritage'), label: t('place.allHeritage') }}
       analytics={{ content_type: 'heritage', content_id: entryKey(entry), province: placeFields.province || placeFields.region || '' }}
       bookings={isMn ? <RelatedBookings items={related} campaign="heritage" contentId={entryKey(entry)} /> : undefined}

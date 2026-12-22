@@ -1,5 +1,6 @@
 import { client, rethrowOutage } from '@/lib/contentful';
 import { creditOf, type ImageCredit } from '@/lib/imageCredit';
+import { rlwOf, type RlwMedia } from '@/lib/readListenWatch';
 
 // TIC 10-р багц (Contentful `cultureArticle`): угсаатан, түүхэн хүмүүс (cate14), шашин (cate15), зан заншил (cate16).
 // `section` нь хаягийг тодорхойлно. Жагсаалт, дэлгэрэнгүй хуудас нь «Соёл, өв» (sec-culture) эсвэл
@@ -24,6 +25,8 @@ export interface CultureArticle {
   body?: any;
   seoTitle?: string;
   seoDescription?: string;
+  // «Унших / Сонсох / Үзэх» (lib/readListenWatch.ts), body-тэй үед л
+  media?: RlwMedia;
 }
 
 function toArticle(e: any, withBody: boolean): CultureArticle {
@@ -40,6 +43,7 @@ function toArticle(e: any, withBody: boolean): CultureArticle {
     href: `${CULTURE_SECTIONS[section].base}/${slug}`,
     image: url ? { src: url.startsWith('//') ? `https:${url}` : url, alt: f.image.fields.title || f.title, credit: creditOf(f.image) } : undefined,
     body: withBody ? f.body : undefined,
+    media: withBody ? rlwOf(f) : undefined,
     seoTitle: f.seoTitle,
     seoDescription: f.seoDescription,
   };

@@ -1,5 +1,6 @@
 import { client, rethrowOutage } from '@/lib/contentful';
 import { creditOf, type ImageCredit } from '@/lib/imageCredit';
+import { rlwOf, type RlwMedia } from '@/lib/readListenWatch';
 
 // «Монголын түүх»-ийн нийтлэлүүд (historyArticle, TIC cate14-ээс шилжүүлсэн). /about/history хуудасны
 // үе бүрийн (period = хэсгийн id) доор жагсаагдаж, /about/history/<slug> хуудастай.
@@ -13,6 +14,8 @@ export interface HistoryArticle {
   body?: any;
   seoTitle?: string;
   seoDescription?: string;
+  // «Унших / Сонсох / Үзэх» (lib/readListenWatch.ts), body-тэй үед л
+  media?: RlwMedia;
 }
 
 // Үеүдийн нэр (түүхийн хуудасны хэсгүүдтэй ижил дараалал). «themes» нь цаг үеэр хуваагдахгүй сэдвүүд.
@@ -38,6 +41,7 @@ function toArticle(e: any, withBody: boolean): HistoryArticle {
     order: typeof f.order === 'number' ? f.order : 999,
     image: url ? { src: url.startsWith('//') ? `https:${url}` : url, alt: f.image.fields.title || f.title, credit: creditOf(f.image) } : undefined,
     body: withBody ? f.body : undefined,
+    media: withBody ? rlwOf(f) : undefined,
     seoTitle: f.seoTitle,
     seoDescription: f.seoDescription,
   };

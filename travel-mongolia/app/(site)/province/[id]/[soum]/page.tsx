@@ -116,6 +116,7 @@ export default async function SoumPage({ params }: Props) {
       back={{ href: lp(`/province/${s.provinceSlug}#soums`), label: t('backTo', { x: s.provinceTitle }) }}
       analytics={{ content_type: 'soum', content_id: `${s.provinceSlug}/${s.slug}`, province: s.provinceTitle }}
       nav={[{ id: 'overview', label: t('overview') }]}
+      media={s.media}
       breadcrumbs={[
         { label: t('home'), href: lp('/') },
         { label: t('provinces'), href: lp('/destination/region#provinces') },
@@ -131,7 +132,7 @@ export default async function SoumPage({ params }: Props) {
       ]}
     >
       <section id="overview" className="pt-16 scroll-mt-20">
-        <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900 mb-6">{t('overview')}</h2>
+        <h2 data-rlw-skip className="text-2xl sm:text-3xl font-medium text-neutral-900 mb-6">{t('overview')}</h2>
         {facts.length > 0 && (
           <dl className="grid grid-cols-1 gap-3 mb-8 sm:grid-cols-3">
             {facts.map((x, i) => (

@@ -1,6 +1,7 @@
 import { client, rethrowOutage } from '@/lib/contentful';
 import { creditOf, type ImageCredit } from '@/lib/imageCredit';
 import { provinceHeroImage } from '@/lib/provinceHero';
+import { rlwOf, type RlwMedia } from '@/lib/readListenWatch';
 
 // Аймгийн сумд (soum төрөл, TIC-ээс шилжүүлсэн). ownPage=true бол /province/<аймаг>/<сум>
 // тусдаа хуудастай, бусад нь аймгийн хуудсанд товч жагсаалтаар харагдана.
@@ -26,6 +27,8 @@ export interface Soum {
   provinceTitle: string;
   // Орчуулга нийтлэгдсэн хэлүүд (Payload-ийн publishedLocales; Contentful горимд үргэлж хоосон) — /en/... хуудас
   publishedLocales: string[];
+  // «Унших / Сонсох / Үзэх» (lib/readListenWatch.ts)
+  media?: RlwMedia;
 }
 
 function imageUrl(asset: any): string | undefined {
@@ -56,6 +59,7 @@ function toSoum(e: any): Soum {
     provinceTitle: String(p.title || ''),
     provinceHero: provinceHeroImage(p, String(p.slug || ''), String(p.title || '')),
     publishedLocales: Array.isArray(f.publishedLocales) ? f.publishedLocales : [],
+    media: rlwOf(f),
   };
 }
 

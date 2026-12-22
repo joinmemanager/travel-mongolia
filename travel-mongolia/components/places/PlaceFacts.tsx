@@ -16,7 +16,7 @@ export default function PlaceFacts({ place }: { place: PlaceSummary }) {
     : CATEGORY_INFO[place.category] && { ...CATEGORY_INFO[place.category], label: t(`cat.${place.category}` as UiKey) };
   return (
     <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50">
-      <h2 className="mb-3 text-sm font-bold text-neutral-900">{t('place.facts')}</h2>
+      <h2 data-rlw-skip className="mb-3 text-sm font-bold text-neutral-900">{t('place.facts')}</h2>
       <dl className="space-y-3 text-sm">
         {cat && (
           <div>

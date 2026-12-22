@@ -16,6 +16,7 @@ import UsefulServices from '@/components/province/UsefulServices';
 import WeatherCard from '@/components/province/WeatherCard';
 import AdSlot from '@/components/ads/AdSlot';
 import RichText from '@/components/RichText';
+import ReadListenWatch from '@/components/rlw/ReadListenWatch';
 import { GuidanceBlock, PlaceEsgBlocks } from '@/components/templates/DetailBlocks';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import SoumName from '@/components/i18n/SoumName';
@@ -33,6 +34,7 @@ import { ACCOMMODATION_BASE, getAccommodations } from '@/lib/accommodation';
 import { POPULATION_YEAR, PROVINCE_ALIASES, PROVINCE_FACTS } from '@/lib/provinceFacts';
 import { getProvinceServices } from '@/lib/provinceServices';
 import { getRelatedItems, linkIds } from '@/lib/related';
+import { rlwOf } from '@/lib/readListenWatch';
 import { splitRichText } from '@/lib/richTextParts';
 import { pageMetadata, richTextToPlain, truncate } from '@/lib/seo';
 import { getSoumsOfProvince } from '@/lib/soums';
@@ -138,7 +140,7 @@ function Section({
 }) {
   return (
     <section id={id} className={`scroll-mt-28 rounded-3xl px-6 py-10 sm:px-10 ${tint ? 'bg-[#f1f7f2]' : 'bg-white'}`}>
-      <h2 className="pl-4 mb-6 text-2xl font-black tracking-tight border-l-4 border-[#15803d] text-neutral-900 sm:text-3xl">
+      <h2 data-rlw-skip className="pl-4 mb-6 text-2xl font-black tracking-tight border-l-4 border-[#15803d] text-neutral-900 sm:text-3xl">
         {title}
       </h2>
       {children}
@@ -335,6 +337,8 @@ export default async function ProvinceDetailPage({ params }: Props) {
         />
       </div>
 
+      {/* «Унших / Сонсох / Үзэх» (components/rlw): бичлэг/аудиотой үед замчлалын доор товчны мөр; Үзэх горимд бичвэр, sidebar-ийн оронд тоглуулагч */}
+      <ReadListenWatch media={rlwOf(contentfulEntry?.fields)} title={name} barClassName="px-4 mx-auto mt-4 max-w-7xl sm:px-8">
       <div className="grid grid-cols-1 gap-8 px-4 mx-auto mt-4 max-w-7xl sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:mt-6">
         {/* Sidebar: утсан дээр агуулгын дээд хэсэгт, компьютерт баруун талд наалддаг */}
         <aside className="lg:order-last ad-sidebar-host">
@@ -460,6 +464,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
           <GuidanceBlock items={guidance} />
         </div>
       </div>
+      </ReadListenWatch>
 
       <div className="px-6 mx-auto mt-20 space-y-12 max-w-7xl sm:px-10">
         <RelatedBookings items={related} campaign="province" contentId={provinceSlug} />

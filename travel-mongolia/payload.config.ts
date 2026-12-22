@@ -12,7 +12,7 @@ import sharp from 'sharp';
 
 import { DEFAULT_LOCALE, LOCALES } from './lib/i18n/locales';
 import { adSettings, ads } from './payload/ads';
-import { contentCollections, media, team, users } from './payload/collections';
+import { audio, contentCollections, media, team, users } from './payload/collections';
 import { ADMIN_2FA_ENABLED, TOTP_OPTIONS } from './payload/security/totpOptions';
 
 // Payload CMS 3 (docs/plan/payload-migration.md). Сайт өгөгдлийг Local API-аар шууд DB-ээс уншина
@@ -70,7 +70,7 @@ export default buildConfig({
       : {},
   },
   i18n: { supportedLanguages: { en, ru }, fallbackLanguage: 'en' },
-  collections: [...contentCollections, media, team, ads, users],
+  collections: [...contentCollections, media, audio, team, ads, users],
   // Сурталчилгааны баннерын байрлал бүрийн хэмжээ, асаах/унтраах (payload/ads.ts)
   globals: [adSettings],
   editor: lexicalEditor({
@@ -116,6 +116,12 @@ export default buildConfig({
             media: {
               prefix: 'media',
               // Зургийг R2-ийн public домэйноос шууд (Vercel-ээр дамжуулахгүй, function CPU зарцуулахгүй)
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) => `${r2.publicUrl}/${prefix ? `${prefix}/` : ''}${filename}`,
+            },
+            // «Сонсох»-ийн аудио (payload/collections.ts audio): зурагтай ижил — R2-ийн public домэйноос шууд
+            audio: {
+              prefix: 'audio',
               disablePayloadAccessControl: true,
               generateFileURL: ({ filename, prefix }) => `${r2.publicUrl}/${prefix ? `${prefix}/` : ''}${filename}`,
             },

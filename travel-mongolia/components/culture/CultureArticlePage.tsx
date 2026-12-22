@@ -6,6 +6,7 @@ import React from 'react';
 
 import Breadcrumbs, { type Crumb } from '@/components/Breadcrumbs';
 import RichText from '@/components/RichText';
+import ReadListenWatch from '@/components/rlw/ReadListenWatch';
 import { CULTURE_SECTIONS, getCultureArticle, getCultureArticles, type CultureSection } from '@/lib/cultureArticles';
 import { isPreviewEnv } from '@/lib/navigation';
 import { entryMeta } from '@/lib/pageMeta';
@@ -78,9 +79,11 @@ export default async function CultureArticlePage({ section, slug }: { section: C
       </Link>
       <h1 className="mb-8 text-3xl font-black tracking-tight leading-tight sm:text-5xl text-neutral-900">{a.title}</h1>
 
-      <div className="text-neutral-700">
-        <RichText document={a.body} withAd />
-      </div>
+      <ReadListenWatch media={a.media} title={a.title}>
+        <div className="text-neutral-700">
+          <RichText document={a.body} withAd />
+        </div>
+      </ReadListenWatch>
 
       {related.length > 0 && (
         <nav aria-label="Бусад нийтлэл" className="pt-8 mt-12 border-t border-neutral-200">

@@ -9,6 +9,8 @@ import LinkCard, { type LinkCardItem } from '@/components/design/LinkCard';
 import { pageLang } from '@/lib/i18n/page';
 import type { ImageCredit } from '@/lib/imageCredit';
 import type { PlaceCardData } from '@/lib/places';
+import type { RlwMedia } from '@/lib/readListenWatch';
+import ReadListenWatch from '@/components/rlw/ReadListenWatch';
 
 import ImageHero from './ImageHero';
 
@@ -31,6 +33,7 @@ export default function PlaceTemplate({
   links,
   breadcrumbs,
   badge,
+  media,
   children,
 }: {
   image: { src: string; alt: string; credit?: ImageCredit; altNoTranslate?: boolean };
@@ -56,6 +59,8 @@ export default function PlaceTemplate({
   links: LinkCardItem[];
   // Замчлал + BreadcrumbList JSON-LD (агуулгын дээд талд)
   breadcrumbs?: Crumb[];
+  // «Унших / Сонсох / Үзэх» (components/rlw): бичлэг/аудиотой үед агуулгын эхэнд товчны мөр
+  media?: RlwMedia;
   children: React.ReactNode;
 }) {
   return (
@@ -100,7 +105,9 @@ export default function PlaceTemplate({
       >
         <div className={aside ? 'lg:col-span-2' : ''}>
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
-          {children}
+          <ReadListenWatch media={media} title={title}>
+            {children}
+          </ReadListenWatch>
         </div>
         {aside && (
           <div className="space-y-8">

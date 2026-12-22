@@ -4,6 +4,7 @@ import config from '@payload-config';
 import { CF_SCHEMA, type CfField } from '@/payload/cfSchema';
 
 import { PROVINCE_EN } from '@/lib/i18n/provinceEn';
+import { RLW_COLLECTIONS } from '@/lib/readListenWatch';
 
 import { lexicalToCf } from './richText';
 
@@ -112,6 +113,17 @@ class Collector {
       fields[f.id] = v;
     }
     if (doc.publishedLocales?.length) fields.publishedLocales = doc.publishedLocales;
+    // «Унших / Сонсох / Үзэх» (Contentful-д байгаагүй, payload/collections.ts rlwFields → lib/readListenWatch.ts).
+    // Аудиог Asset холбоос биш энгийн объектоор (include-ийн түвшнээс хамаарахгүй)
+    if (RLW_COLLECTIONS.includes(collection)) {
+      if (typeof doc.youtubeUrl === 'string' && doc.youtubeUrl.trim()) fields.youtubeUrl = doc.youtubeUrl.trim();
+      if (typeof doc.youtubeDuration === 'number') fields.youtubeDuration = doc.youtubeDuration;
+      const a = doc.audioFile;
+      if (a && typeof a === 'object' && a.url) fields.audioFile = { url: a.url, mimeType: a.mimeType, filesize: a.filesize };
+      if (typeof doc.audioDuration === 'number') fields.audioDuration = doc.audioDuration;
+      if (Array.isArray(doc.audioChapters) && doc.audioChapters.length)
+        fields.audioChapters = doc.audioChapters.map((c: any) => ({ start: c?.start, title: c?.title || undefined }));
+    }
     // Аймгийн нэр en-д орчуулагдаагүй (mn fallback, кирилл) бол толийн англи нэр (/en/... хуудас, lib/i18n/provinceEn.ts)
     if (collection === 'province' && this.locale === 'en' && /[Ѐ-ӿ]/.test(String(fields.title || '')) && PROVINCE_EN[doc.slug])
       fields.title = PROVINCE_EN[doc.slug];

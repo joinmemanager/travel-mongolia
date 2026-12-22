@@ -6,6 +6,7 @@ import React, { cache } from 'react';
 
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RichText from '@/components/RichText';
+import ReadListenWatch from '@/components/rlw/ReadListenWatch';
 import { getHistoryArticle, getHistoryArticles, HISTORY_PERIODS } from '@/lib/history';
 import { isPreviewEnv } from '@/lib/navigation';
 import { getSection, sectionTitle } from '@/lib/sections';
@@ -82,9 +83,11 @@ export default async function HistoryArticlePage({ params }: Props) {
       )}
       <h1 className="mb-8 text-3xl font-black tracking-tight leading-tight sm:text-5xl text-neutral-900">{a.title}</h1>
 
-      <div className="text-neutral-700">
-        <RichText document={a.body} withAd />
-      </div>
+      <ReadListenWatch media={a.media} title={a.title}>
+        <div className="text-neutral-700">
+          <RichText document={a.body} withAd />
+        </div>
+      </ReadListenWatch>
 
       {(prev || next) && (
         <nav aria-label="Энэ үеийн бусад нийтлэл" className="grid grid-cols-1 gap-3 pt-8 mt-12 border-t sm:grid-cols-2 border-neutral-200">

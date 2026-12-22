@@ -1,6 +1,7 @@
 import { client, rethrowOutage } from '@/lib/contentful';
 import { creditOf, type ImageCredit } from '@/lib/imageCredit';
 import { assetUrl } from '@/lib/places';
+import { rlwOf, type RlwMedia } from '@/lib/readListenWatch';
 
 // TIC-ээс шилжүүлсэн газрууд (Contentful `place` төрөл): тусгай хамгаалалттай газар, музей, театр,
 // соёлын төв, рашаан сувилал. Нэгтгэсэн давхардлууд (Тэрэлж, Хөвсгөл нуур = destination; Бурхан Халдун,
@@ -64,6 +65,8 @@ export interface PlaceDetail extends PlaceSummary {
   publishedLocales: string[];
   seoTitle?: string;
   seoDescription?: string;
+  // «Унших / Сонсох / Үзэх» (lib/readListenWatch.ts)
+  media?: RlwMedia;
 }
 
 const LIST_FIELDS = ['sys.id', 'fields.title', 'fields.slug', 'fields.category', 'fields.province', 'fields.soum', 'fields.image', 'fields.seoDescription'];
@@ -94,6 +97,7 @@ function toPlace(e: any): PlaceDetail {
     seoTitle: f.seoTitle,
     seoDescription: f.seoDescription,
     publishedLocales: Array.isArray(f.publishedLocales) ? f.publishedLocales : [],
+    media: rlwOf(f),
   };
 }
 
